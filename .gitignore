@@ -1,0 +1,21 @@
+# Python
+engine/.venv/
+engine/.env
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Shared workspace (user audio)
+studio-shared/
+engine/studio-shared/
+
+# Node
+panel/node_modules/
+panel/dist/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+*.swp

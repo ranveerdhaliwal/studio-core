@@ -1,0 +1,142 @@
+"""Loop generation via ACE-Step on ComfyUI.
+
+Loads the workflow fixture, injects prompt/params, POSTs to /prompt,
+polls /history, pulls audio from /view.
+"""
+
+import json
+import time
+import uuid
+from pathlib import Path
+
+import httpx
+
+from studio_core.config import get_settings
+from studio_core.library import add_asset, get_or_create_manifest, shared_path
+from studio_core.logging import get_logger
+from studio_core.models import AssetKind, GenerateRequest
+
+logger = get_logger("generate")
+
+FIXTURE_DIR = Path(__file__).resolve().parents[2] / "fixtures"
+WORKFLOW_FILE = FIXTURE_DIR / "acestep_workflow.api.json"
+
+
+def _load_workflow() -> dict:
+    if not WORKFLOW_FILE.is_file():
+        raise FileNotFoundError(
+            f"ACE-Step workflow fixture not found: {WORKFLOW_FILE}\n"
+            "Capture it from ComfyUI (Save API Format) before using generate."
+        )
+    return json.loads(WORKFLOW_FILE.read_text(encoding="utf-8"))
+
+
+def _inject_params(workflow: dict, req: GenerateRequest) -> dict:
+    """Inject prompt, duration, and seed into the workflow nodes.
+
+    This is best-effort: we look for nodes with known ACE-Step field names.
+    The exact keys depend on the captured fixture. Adjust once real fixture exists.
+    """
+    for _node_id, node in workflow.items():
+        inputs = node.get("inputs", {})
+        if "prompt" in inputs or "text" in inputs:
+            if "prompt" in inputs:
+                inputs["prompt"] = req.prompt
+            if "text" in inputs:
+                inputs["text"] = req.prompt
+        if "duration" in inputs:
+            inputs["duration"] = req.duration
+        if "seed" in inputs and req.seed is not None:
+            inputs["seed"] = req.seed
+    return workflow
+
+
+def generate(
+    req: GenerateRequest,
+    *,
+    force: bool = False,
+    poll_interval: float = 2.0,
+    timeout: float = 300.0,
+) -> Path:
+    """Submit an ACE-Step generation to ComfyUI, wait for result, save to loops/.
+
+    Returns the path to the generated audio file.
+    """
+    settings = get_settings()
+    base = settings.comfyui_base_url.rstrip("/")
+
+    workflow = _load_workflow()
+    workflow = _inject_params(workflow, req)
+
+    client_id = uuid.uuid4().hex
+    payload = {"prompt": workflow, "client_id": client_id}
+
+    with httpx.Client(timeout=30.0) as client:
+        # Queue the prompt
+        logger.info("Submitting generate prompt to ComfyUI: %s", req.prompt[:80])
+        resp = client.post(f"{base}/prompt", json=payload)
+        resp.raise_for_status()
+        result = resp.json()
+        prompt_id = result["prompt_id"]
+        logger.info("Queued prompt_id=%s", prompt_id)
+
+        # Poll /history until done
+        start = time.monotonic()
+        outputs: dict = {}
+        while time.monotonic() - start < timeout:
+            time.sleep(poll_interval)
+            hist_resp = client.get(f"{base}/history/{prompt_id}")
+            hist_resp.raise_for_status()
+            hist = hist_resp.json()
+
+            if prompt_id in hist:
+                prompt_result = hist[prompt_id]
+                if prompt_result.get("status", {}).get("completed", False) or "outputs" in prompt_result:
+                    outputs = prompt_result.get("outputs", {})
+                    break
+
+        if not outputs:
+            raise TimeoutError(
+                f"ComfyUI did not complete prompt {prompt_id} within {timeout}s"
+            )
+
+        # Find audio outputs and download via /view
+        audio_files: list[Path] = []
+        for _node_id, node_out in outputs.items():
+            for file_info in node_out.get("audio", []) + node_out.get("images", []):
+                filename = file_info.get("filename", "")
+                subfolder = file_info.get("subfolder", "")
+                file_type = file_info.get("type", "output")
+
+                view_resp = client.get(
+                    f"{base}/view",
+                    params={
+                        "filename": filename,
+                        "subfolder": subfolder,
+                        "type": file_type,
+                    },
+                )
+                view_resp.raise_for_status()
+
+                safe_name = f"gen_{prompt_id[:8]}_{filename}"
+                out_path = shared_path("loops", safe_name, settings)
+                out_path.write_bytes(view_resp.content)
+                audio_files.append(out_path)
+                logger.info("Downloaded → %s", out_path)
+
+    if not audio_files:
+        raise RuntimeError(f"No audio files found in ComfyUI output for {prompt_id}")
+
+    # Update manifest if source_id given
+    if req.source_id:
+        manifest = get_or_create_manifest(req.source_id, settings=settings)
+        for af in audio_files:
+            manifest = add_asset(
+                manifest,
+                AssetKind.LOOP,
+                af,
+                meta={"prompt": req.prompt, "duration": req.duration},
+                settings=settings,
+            )
+
+    return audio_files[0]

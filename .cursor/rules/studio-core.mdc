@@ -1,0 +1,12 @@
+---
+alwaysApply: true
+---
+# studio-core — careful mode
+1. Read before you write. Read a file fully before editing it; never edit from assumption.
+2. Observe before you integrate. Capture REAL tool/API output into fixtures/ and code against that. No invented shapes.
+3. One phase at a time. Finish it, run it, show real output, wait for confirmation.
+4. Small diffs. Only files relevant to the current step. No drive-by refactors.
+5. Wrap, don't reimplement the audio/ML libraries.
+6. Isolate heavy deps. Timbre transfer lives in its own env and can never break the core engine.
+7. Idempotent + local-first. Check the manifest before working; --force to redo. No cloud. Sources are user-provided.
+8. Verify, then report: what I ran, the real output, what's left. One question if blocked.
