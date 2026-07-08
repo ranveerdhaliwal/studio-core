@@ -63,16 +63,30 @@ def separate_cmd(
     source_id: Annotated[str, typer.Argument(help="Source ID from ingest")],
     force: bool = typer.Option(False, "--force", help="Re-separate even if stems exist"),
     model: Optional[str] = typer.Option(None, "--model", help="Override separator model"),
+    fine: bool = typer.Option(False, "--fine", help="Fine pass: extract backing vocals from other"),
+    fine_stem: str = typer.Option("other", "--fine-stem", help="Stem to refine when --fine"),
+    fine_mode: str = typer.Option("vocals", "--fine-mode", help="vocals | 6stem"),
 ) -> None:
-    """Separate an ingested source into 4 stems."""
-    from studio_core.separate import separate
+    """Separate an ingested source into stems (4-stem, or --fine for second pass)."""
+    from studio_core.models import AssetKind
 
-    manifest = separate(source_id, force=force, model_name=model)
-    stems = manifest.find_assets(kind=__import__("studio_core.models", fromlist=["AssetKind"]).AssetKind.STEM)
+    if fine:
+        from studio_core.separate_fine import separate_fine
+
+        manifest = separate_fine(
+            source_id, stem=fine_stem, mode=fine_mode, model_name=model, force=force,
+        )
+    else:
+        from studio_core.separate import separate
+
+        manifest = separate(source_id, force=force, model_name=model)
+
+    stems = manifest.find_assets(AssetKind.STEM)
     typer.echo(f"Source: {source_id}")
     typer.echo(f"Stems: {len(stems)}")
     for s in stems:
-        typer.echo(f"  [{s.meta.get('stem', '?')}] {s.path}")
+        tag = s.meta.get("pass", "coarse")
+        typer.echo(f"  [{s.meta.get('stem', '?')}] ({tag}) {s.path}")
 
 
 # ---------------------------------------------------------------------------
@@ -112,9 +126,116 @@ def analyze_cmd(
 
     result = analyze(source_id, stem=stem, file_path=file)
     typer.echo(f"Source:   {result.source_id}")
-    typer.echo(f"BPM:     {result.bpm}")
-    typer.echo(f"Beats:   {len(result.beat_times)}")
+    typer.echo(f"BPM:      {result.bpm}")
+    if result.key:
+        typer.echo(f"Key:      {result.key} {result.mode} (conf {result.key_confidence})")
+    else:
+        typer.echo("Key:      (undetected)")
+    typer.echo(f"Beats:    {len(result.beat_times)}")
     typer.echo(f"Duration: {result.duration_seconds}s")
+
+
+# ---------------------------------------------------------------------------
+# Harvest — sections
+# ---------------------------------------------------------------------------
+
+@app.command("sections")
+def sections_cmd(
+    source_id: Annotated[str, typer.Argument(help="Source ID")],
+    stem: Optional[str] = typer.Option(None, "--stem", help="Segment a specific stem"),
+    file: Optional[Path] = typer.Option(None, "--file", help="Segment an arbitrary file"),
+    min_seconds: float = typer.Option(8.0, "--min-seconds", help="Minimum section length"),
+    force: bool = typer.Option(False, "--force", help="Re-run and overwrite"),
+) -> None:
+    """Split a song/stem into structural sections (each exported as WAV)."""
+    from studio_core.sections import sections
+
+    _, secs = sections(source_id, stem=stem, file_path=file, min_seconds=min_seconds, force=force)
+    typer.echo(f"Source: {source_id}")
+    typer.echo(f"Sections: {len(secs)}")
+    for s in secs:
+        typer.echo(f"  [{s.index:02d}] {s.start:.1f}-{s.end:.1f}s ({s.duration:.1f}s) {s.energy} → {s.path.name}")
+
+
+# ---------------------------------------------------------------------------
+# Harvest — one-shots + loops
+# ---------------------------------------------------------------------------
+
+@app.command("harvest")
+def harvest_cmd(
+    source_id: Annotated[str, typer.Argument(help="Source ID")],
+    stem: Optional[str] = typer.Option(None, "--stem", help="Harvest from a specific stem"),
+    file: Optional[Path] = typer.Option(None, "--file", help="Harvest from an arbitrary file"),
+    kind: str = typer.Option("both", "--kind", help="oneshots | loops | both"),
+    bars: int = typer.Option(2, "--bars", help="Loop length in bars"),
+    max_shots: int = typer.Option(16, "--max-shots", help="Max one-shots to keep"),
+    max_loops: int = typer.Option(8, "--max-loops", help="Max loops to keep"),
+    force: bool = typer.Option(False, "--force", help="Re-run and overwrite"),
+) -> None:
+    """Harvest one-shots (transient hits) and/or tempo-locked loops."""
+    from studio_core.harvest import harvest
+
+    _, clips = harvest(
+        source_id, stem=stem, file_path=file, kind=kind, bars=bars,
+        max_shots=max_shots, max_loops=max_loops, force=force,
+    )
+    typer.echo(f"Source: {source_id}")
+    typer.echo(f"Clips: {len(clips)}")
+    for c in clips:
+        typer.echo(f"  [{c.kind}] {c.start:.2f}s ({c.duration:.2f}s) → {c.path.name}")
+
+
+# ---------------------------------------------------------------------------
+# Play — multisample kit
+# ---------------------------------------------------------------------------
+
+@app.command("multisample")
+def multisample_cmd(
+    from_path: Annotated[Path, typer.Option("--from", help="Chop/one-shot WAV to turn into a kit")],
+    source_id: Optional[str] = typer.Option(None, "--id", help="Attach kit to a source manifest"),
+    root: Optional[str] = typer.Option(None, "--root", help="Force root note (e.g. C3); else auto-detect"),
+    low: str = typer.Option("C2", "--low", help="Lowest mapped note"),
+    high: str = typer.Option("C5", "--high", help="Highest mapped note"),
+    name: Optional[str] = typer.Option(None, "--name", help="Kit name"),
+    force: bool = typer.Option(False, "--force", help="Re-build and overwrite"),
+) -> None:
+    """Build a tuned, playable keyboard kit from a single chop."""
+    from studio_core.multisample import multisample
+
+    kit = multisample(
+        from_path, source_id=source_id, root_note=root, low=low, high=high,
+        name=name, force=force,
+    )
+    typer.echo(f"Kit: {kit.name}")
+    typer.echo(f"Root: {kit.root_note} (MIDI {kit.root_midi}){'' if kit.detected else ' [assumed]'}")
+    typer.echo(f"Zones: {len(kit.zones)}")
+    typer.echo(f"Folder: {kit.directory}")
+    if kit.sfz_path:
+        typer.echo(f"SFZ: {kit.sfz_path.name}")
+
+
+# ---------------------------------------------------------------------------
+# Produce — Ableton export
+# ---------------------------------------------------------------------------
+
+@app.command("export-ableton")
+def export_ableton_cmd(
+    source_id: Annotated[str, typer.Argument(help="Source ID")],
+    no_analysis: bool = typer.Option(False, "--no-analysis", help="Skip BPM/key in README"),
+    force: bool = typer.Option(False, "--force", help="Rebuild the export folder"),
+) -> None:
+    """Gather a source's assets into one drag-ready folder for Ableton."""
+    from studio_core.export import export_ableton
+
+    result = export_ableton(source_id, with_analysis=not no_analysis, force=force)
+    typer.echo(f"Source: {source_id}")
+    typer.echo(f"Export: {result.directory}")
+    if result.bpm:
+        typer.echo(f"Tempo: {result.bpm} BPM   Key: {result.key or '?'}")
+    for sub, n in sorted(result.copied.items()):
+        typer.echo(f"  {sub}: {n}")
+    if not result.copied:
+        typer.echo("  (nothing to export yet — run separate / sections / harvest first)")
 
 
 # ---------------------------------------------------------------------------
@@ -206,6 +327,48 @@ def timbre_cmd(
     req = TimbreRequest(input_path=input, model_name=model, source_id=source_id)
     path = timbre_transfer(req, force=force)
     typer.echo(f"Timbre → {path}")
+
+
+# ---------------------------------------------------------------------------
+# Analysis — vocals + identify
+# ---------------------------------------------------------------------------
+
+@app.command("vocals")
+def vocals_cmd(
+    source_id: Annotated[str, typer.Argument(help="Source ID")],
+    stem: str = typer.Option("vocals", "--stem", help="Vocal stem to analyze"),
+    force: bool = typer.Option(False, "--force", help="Re-analyze"),
+) -> None:
+    """Analyze vocal stem for pitch correction / autotune characteristics."""
+    from studio_core.vocals import analyze_vocals
+
+    report = analyze_vocals(source_id, stem=stem, force=force)
+    typer.echo(f"Source: {report.source_id}")
+    typer.echo(f"Stem:   {report.stem}")
+    typer.echo(f"Key:    {report.key} {report.mode} (conf {report.key_confidence})")
+    typer.echo(f"Autotune likelihood: {report.autotune_likelihood}")
+    typer.echo(f"Pitch snap ratio:  {report.pitch_snap_ratio}")
+    typer.echo(f"Vibrato (cents):   {report.vibrato_depth_cents}")
+    typer.echo(f"Report: {report.report_path}")
+    typer.echo(f"Notes: {report.notes}")
+
+
+@app.command("identify")
+def identify_cmd(
+    source_id: Annotated[str, typer.Argument(help="Source ID")],
+    force: bool = typer.Option(False, "--force", help="Re-run identification"),
+) -> None:
+    """Label each stem layer (vocals, drums, backing vox, …)."""
+    from studio_core.identify import identify
+
+    report = identify(source_id, force=force)
+    typer.echo(f"Source: {report.source_id}")
+    typer.echo(f"Layers: {len(report.layers)}")
+    for layer in report.layers:
+        typer.echo(
+            f"  [{layer.stem}] {layer.label} (conf {layer.confidence})"
+        )
+    typer.echo(f"Report: {report.report_path}")
 
 
 # ---------------------------------------------------------------------------

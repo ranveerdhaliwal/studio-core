@@ -96,7 +96,7 @@ def _check_imports(modules: tuple[str, ...], label: str) -> list[CheckResult]:
         try:
             importlib.import_module(module)
             results.append(CheckResult(name=f"{label} {module}", passed=True, detail="ok"))
-        except ImportError as exc:
+        except Exception as exc:  # noqa: BLE001 — import can fail many ways (ABI, missing .so)
             hint = ""
             if module in ML_IMPORTS:
                 hint = " — run `uv sync --extra ml` (needs build-essential for audio-separator)"
@@ -104,7 +104,7 @@ def _check_imports(modules: tuple[str, ...], label: str) -> list[CheckResult]:
                 CheckResult(
                     name=f"{label} {module}",
                     passed=False,
-                    detail=f"{exc}{hint}",
+                    detail=f"{type(exc).__name__}: {exc}{hint}",
                 )
             )
     return results
@@ -288,6 +288,31 @@ def _check_timbre_isolated() -> CheckResult:
     )
 
 
+def _check_torch_cuda() -> CheckResult:
+    """Report whether PyTorch can see a CUDA GPU (used by audio-separator)."""
+    try:
+        import torch
+
+        if torch.cuda.is_available():
+            name = torch.cuda.get_device_name(0)
+            return CheckResult(
+                name="PyTorch CUDA (separate)",
+                passed=True,
+                detail=f"{name} — torch {torch.__version__}",
+            )
+        return CheckResult(
+            name="PyTorch CUDA (separate)",
+            passed=False,
+            detail=f"torch {torch.__version__} — no CUDA device (CPU separation only)",
+        )
+    except Exception as exc:  # noqa: BLE001
+        return CheckResult(
+            name="PyTorch CUDA (separate)",
+            passed=False,
+            detail=str(exc),
+        )
+
+
 def _check_fixtures() -> CheckResult:
     fixtures = Path(__file__).resolve().parents[2] / "fixtures"
     acestep = fixtures / "acestep_workflow.api.json"
@@ -306,6 +331,9 @@ def _check_fixtures() -> CheckResult:
 
 def run_doctor() -> list[CheckResult]:
     """Run all Phase 0 readiness checks."""
+    from studio_core.cuda_path import ensure_cuda_lib_path
+
+    ensure_cuda_lib_path()
     checks: list[CheckResult] = [
         _check_python(),
         _check_uv(),
@@ -318,6 +346,7 @@ def run_doctor() -> list[CheckResult]:
         [
             _check_comfyui(),
             _check_separator_models(),
+            _check_torch_cuda(),
             _check_shared_root(),
             _check_timbre_isolated(),
             _check_fixtures(),

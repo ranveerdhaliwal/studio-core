@@ -10,9 +10,13 @@ SHARED_SUBDIRS = (
     "sources",
     "audio",
     "stems",
-    "midi",
+    "sections",
+    "oneshots",
     "loops",
+    "midi",
     "instruments",
+    "exports",
+    "reports",
     "manifests",
 )
 

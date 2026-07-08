@@ -94,3 +94,70 @@ def shared_path(subdir: str, filename: str, settings: Settings | None = None) ->
     p = settings.studio_shared_root / subdir / filename
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
+
+
+def resolve_asset_path(stored: Path, settings: Settings | None = None) -> Path:
+    """Resolve a manifest asset path to a real file.
+
+    Manifest paths are stored relative to the engine working directory
+    (e.g. ``studio-shared/audio/x.wav``). Try it as-is, then relative to the
+    shared root's parent, so lookups work regardless of the current directory.
+    """
+    settings = settings or get_settings()
+    stored = Path(stored)
+    if stored.is_absolute() and stored.is_file():
+        return stored
+    if stored.is_file():
+        return stored.resolve()
+    # Fall back: relative to the shared root's parent (where the prefix lives).
+    candidate = (settings.studio_shared_root.parent / stored).resolve()
+    if candidate.is_file():
+        return candidate
+    # Last resort: strip a leading shared-root name and rejoin under the root.
+    parts = stored.parts
+    root_name = settings.studio_shared_root.name
+    if root_name in parts:
+        idx = parts.index(root_name)
+        candidate = settings.studio_shared_root.joinpath(*parts[idx + 1 :]).resolve()
+        if candidate.is_file():
+            return candidate
+    return stored
+
+
+def resolve_audio(
+    source_id: str,
+    *,
+    stem: str | None = None,
+    file_path: Path | None = None,
+    settings: Settings | None = None,
+) -> Path:
+    """Resolve the audio file to operate on for a source / stem / explicit file.
+
+    Precedence: explicit ``file_path`` > named ``stem`` > the source's main audio.
+    Raises with an actionable message when nothing usable is found.
+    """
+    settings = settings or get_settings()
+
+    if file_path is not None:
+        p = Path(file_path).resolve()
+        if not p.is_file():
+            raise FileNotFoundError(f"Audio file not found: {p}")
+        return p
+
+    manifest = load_manifest(source_id, settings)
+    if manifest is None:
+        raise ValueError(f"No manifest for source '{source_id}' — run ingest first")
+
+    if stem is not None:
+        assets = manifest.find_assets(AssetKind.STEM, stem=stem)
+        if not assets:
+            raise ValueError(f"No '{stem}' stem for '{source_id}' — run separate first")
+    else:
+        assets = manifest.find_assets(AssetKind.AUDIO)
+        if not assets:
+            raise ValueError(f"No audio for '{source_id}' — run ingest first")
+
+    p = resolve_asset_path(assets[0].path, settings)
+    if not p.is_file():
+        raise FileNotFoundError(f"Audio file missing: {p}")
+    return p

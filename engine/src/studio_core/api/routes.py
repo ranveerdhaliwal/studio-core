@@ -18,11 +18,13 @@ from studio_core.models import (
     AnalysisResult,
     GenerateRequest,
     HealthResponse,
+    IdentifyReport,
     JobRecord,
     JobStatus,
     PatternSpec,
     SourceInfo,
     TimbreRequest,
+    VocalReport,
 )
 
 logger = get_logger("api")
@@ -155,6 +157,9 @@ class SeparateRequest(BaseModel):
     source_id: str
     force: bool = False
     model: str | None = None
+    fine: bool = False
+    fine_stem: str = "other"
+    fine_mode: str = "vocals"
 
 
 @router.post("/separate", response_model=dict)
@@ -167,8 +172,18 @@ def separate_endpoint(
     def _run() -> None:
         try:
             job.status = JobStatus.RUNNING
-            from studio_core.separate import separate
-            manifest = separate(req.source_id, force=req.force, model_name=req.model)
+            if req.fine:
+                from studio_core.separate_fine import separate_fine
+                manifest = separate_fine(
+                    req.source_id,
+                    stem=req.fine_stem,
+                    mode=req.fine_mode,
+                    model_name=req.model,
+                    force=req.force,
+                )
+            else:
+                from studio_core.separate import separate
+                manifest = separate(req.source_id, force=req.force, model_name=req.model)
             _finish_job(job.job_id, result={"source_id": manifest.source_id, "asset_count": len(manifest.assets)})
         except Exception as exc:
             _finish_job(job.job_id, error=str(exc))
@@ -288,6 +303,218 @@ def timbre_endpoint(
 
     background_tasks.add_task(_run)
     return {"job_id": job.job_id}
+
+
+# ---------------------------------------------------------------------------
+# Sections
+# ---------------------------------------------------------------------------
+
+class SectionsRequest(BaseModel):
+    source_id: str
+    stem: str | None = None
+    min_seconds: float = 8.0
+    force: bool = False
+
+
+@router.post("/sections", response_model=dict)
+def sections_endpoint(req: SectionsRequest, background_tasks: BackgroundTasks) -> dict:
+    job = _make_job("sections", req.model_dump())
+
+    def _run() -> None:
+        try:
+            job.status = JobStatus.RUNNING
+            from studio_core.sections import sections
+            _, secs = sections(
+                req.source_id, stem=req.stem, min_seconds=req.min_seconds, force=req.force,
+            )
+            _finish_job(job.job_id, result={"source_id": req.source_id, "sections": len(secs)})
+        except Exception as exc:
+            _finish_job(job.job_id, error=str(exc))
+
+    background_tasks.add_task(_run)
+    return {"job_id": job.job_id}
+
+
+# ---------------------------------------------------------------------------
+# Harvest
+# ---------------------------------------------------------------------------
+
+class HarvestRequest(BaseModel):
+    source_id: str
+    stem: str | None = None
+    kind: str = "both"
+    bars: int = 2
+    max_shots: int = 16
+    max_loops: int = 8
+    force: bool = False
+
+
+@router.post("/harvest", response_model=dict)
+def harvest_endpoint(req: HarvestRequest, background_tasks: BackgroundTasks) -> dict:
+    job = _make_job("harvest", req.model_dump())
+
+    def _run() -> None:
+        try:
+            job.status = JobStatus.RUNNING
+            from studio_core.harvest import harvest
+            _, clips = harvest(
+                req.source_id,
+                stem=req.stem,
+                kind=req.kind,
+                bars=req.bars,
+                max_shots=req.max_shots,
+                max_loops=req.max_loops,
+                force=req.force,
+            )
+            _finish_job(job.job_id, result={"source_id": req.source_id, "clips": len(clips)})
+        except Exception as exc:
+            _finish_job(job.job_id, error=str(exc))
+
+    background_tasks.add_task(_run)
+    return {"job_id": job.job_id}
+
+
+# ---------------------------------------------------------------------------
+# Multisample
+# ---------------------------------------------------------------------------
+
+class MultisampleRequest(BaseModel):
+    from_path: str
+    source_id: str | None = None
+    root: str | None = None
+    low: str = "C2"
+    high: str = "C5"
+    name: str | None = None
+    force: bool = False
+
+
+@router.post("/multisample", response_model=dict)
+def multisample_endpoint(req: MultisampleRequest, background_tasks: BackgroundTasks) -> dict:
+    job = _make_job("multisample", req.model_dump())
+
+    def _run() -> None:
+        try:
+            job.status = JobStatus.RUNNING
+            from studio_core.multisample import multisample
+            kit = multisample(
+                Path(req.from_path),
+                source_id=req.source_id,
+                root_note=req.root,
+                low=req.low,
+                high=req.high,
+                name=req.name,
+                force=req.force,
+            )
+            _finish_job(job.job_id, result={"kit": kit.name, "zones": len(kit.zones), "path": str(kit.directory)})
+        except Exception as exc:
+            _finish_job(job.job_id, error=str(exc))
+
+    background_tasks.add_task(_run)
+    return {"job_id": job.job_id}
+
+
+# ---------------------------------------------------------------------------
+# Export
+# ---------------------------------------------------------------------------
+
+class ExportRequest(BaseModel):
+    source_id: str
+    with_analysis: bool = True
+    force: bool = False
+
+
+@router.post("/export-ableton", response_model=dict)
+def export_endpoint(req: ExportRequest, background_tasks: BackgroundTasks) -> dict:
+    job = _make_job("export-ableton", req.model_dump())
+
+    def _run() -> None:
+        try:
+            job.status = JobStatus.RUNNING
+            from studio_core.export import export_ableton
+            result = export_ableton(req.source_id, with_analysis=req.with_analysis, force=req.force)
+            _finish_job(job.job_id, result={
+                "source_id": result.source_id,
+                "path": str(result.directory),
+                "copied": result.copied,
+            })
+        except Exception as exc:
+            _finish_job(job.job_id, error=str(exc))
+
+    background_tasks.add_task(_run)
+    return {"job_id": job.job_id}
+
+
+# ---------------------------------------------------------------------------
+# Vocals analysis
+# ---------------------------------------------------------------------------
+
+class VocalsRequest(BaseModel):
+    source_id: str
+    stem: str = "vocals"
+    force: bool = False
+
+
+@router.post("/vocals", response_model=dict)
+def vocals_endpoint(req: VocalsRequest, background_tasks: BackgroundTasks) -> dict:
+    job = _make_job("vocals", req.model_dump())
+
+    def _run() -> None:
+        try:
+            job.status = JobStatus.RUNNING
+            from studio_core.vocals import analyze_vocals
+            report = analyze_vocals(req.source_id, stem=req.stem, force=req.force)
+            _finish_job(job.job_id, result=report.model_dump(mode="json"))
+        except Exception as exc:
+            _finish_job(job.job_id, error=str(exc))
+
+    background_tasks.add_task(_run)
+    return {"job_id": job.job_id}
+
+
+@router.get("/sources/{source_id}/vocals", response_model=VocalReport)
+def get_vocals_report(source_id: str) -> VocalReport:
+    settings = get_settings()
+    path = settings.studio_shared_root / "reports" / f"{source_id}_vocals.json"
+    if not path.is_file():
+        raise HTTPException(404, detail="Vocal report not found — run POST /vocals first")
+    import json
+    return VocalReport.model_validate(json.loads(path.read_text(encoding="utf-8")))
+
+
+# ---------------------------------------------------------------------------
+# Identify
+# ---------------------------------------------------------------------------
+
+class IdentifyRequest(BaseModel):
+    source_id: str
+    force: bool = False
+
+
+@router.post("/identify", response_model=dict)
+def identify_endpoint(req: IdentifyRequest, background_tasks: BackgroundTasks) -> dict:
+    job = _make_job("identify", req.model_dump())
+
+    def _run() -> None:
+        try:
+            job.status = JobStatus.RUNNING
+            from studio_core.identify import identify
+            report = identify(req.source_id, force=req.force)
+            _finish_job(job.job_id, result=report.model_dump(mode="json"))
+        except Exception as exc:
+            _finish_job(job.job_id, error=str(exc))
+
+    background_tasks.add_task(_run)
+    return {"job_id": job.job_id}
+
+
+@router.get("/sources/{source_id}/identify", response_model=IdentifyReport)
+def get_identify_report(source_id: str) -> IdentifyReport:
+    settings = get_settings()
+    path = settings.studio_shared_root / "reports" / f"{source_id}_identify.json"
+    if not path.is_file():
+        raise HTTPException(404, detail="Identify report not found — run POST /identify first")
+    import json
+    return IdentifyReport.model_validate(json.loads(path.read_text(encoding="utf-8")))
 
 
 # ---------------------------------------------------------------------------

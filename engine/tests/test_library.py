@@ -18,7 +18,7 @@ from studio_core.models import AssetKind, SourceManifest
 def test_ensure_shared_layout_creates_subdirs():
     settings = get_settings()
     created = ensure_shared_layout(settings)
-    assert len(created) == 7
+    assert len(created) == len(settings.shared_subdirs())
     for d in settings.shared_subdirs():
         assert d.is_dir()
 

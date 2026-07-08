@@ -4,6 +4,14 @@ Local-first, AI-assisted music studio toolkit. Produces materials (stems, loops,
 
 **Not a DAW** — Ableton (or your DAW of choice) is the arrangement layer.
 
+## Docs
+
+- **[AGENTS.md](AGENTS.md)** — **start here in Cursor**: full command reference, source IDs, agent playbook, pipeline copy-paste.
+- **[USER_GUIDE.md](USER_GUIDE.md)** — how to use it + what to ask Cursor.
+- **[PLAN.md](PLAN.md)** — goals, gaps, build order, per-track status.
+
+**Typical use:** ask Cursor to run `studio` commands (separate, harvest, export) — you don't need to type them manually. All commands run from `engine/` with `uv run studio …`.
+
 ## How AI fits in
 
 There are **three separate layers**. Don't conflate them:

@@ -17,6 +17,7 @@ from pydantic import BaseModel
 app = FastAPI(title="studio-core MCP bridge")
 
 ENGINE_BASE = "http://localhost:8000/api"
+LONG_TIMEOUT = 600.0
 
 
 class ToolResult(BaseModel):
@@ -24,9 +25,9 @@ class ToolResult(BaseModel):
     is_error: bool = False
 
 
-def _engine(method: str, path: str, **kwargs) -> dict:
+def _engine(method: str, path: str, timeout: float = 30.0, **kwargs) -> dict:
     """Call the engine API."""
-    with httpx.Client(base_url=ENGINE_BASE, timeout=30.0) as client:
+    with httpx.Client(base_url=ENGINE_BASE, timeout=timeout) as client:
         resp = getattr(client, method)(path, **kwargs)
         resp.raise_for_status()
         return resp.json()
@@ -57,10 +58,25 @@ def tool_ingest(file_path: str, force: bool = False) -> ToolResult:
 
 
 @app.post("/tools/separate")
-def tool_separate(source_id: str, force: bool = False) -> ToolResult:
+def tool_separate(
+    source_id: str,
+    force: bool = False,
+    fine: bool = False,
+    fine_stem: str = "other",
+) -> ToolResult:
     try:
         import json
-        result = _engine("post", "/separate", json={"source_id": source_id, "force": force})
+        result = _engine(
+            "post", "/separate",
+            timeout=LONG_TIMEOUT,
+            json={
+                "source_id": source_id,
+                "force": force,
+                "fine": fine,
+                "fine_stem": fine_stem,
+                "fine_mode": "vocals",
+            },
+        )
         return ToolResult(content=json.dumps(result))
     except Exception as exc:
         return ToolResult(content=str(exc), is_error=True)
@@ -137,6 +153,96 @@ def tool_job_status(job_id: str) -> ToolResult:
     try:
         import json
         result = _engine("get", f"/jobs/{job_id}")
+        return ToolResult(content=json.dumps(result))
+    except Exception as exc:
+        return ToolResult(content=str(exc), is_error=True)
+
+
+@app.post("/tools/sections")
+def tool_sections(source_id: str, stem: str = "", force: bool = False) -> ToolResult:
+    try:
+        import json
+        body: dict = {"source_id": source_id, "force": force}
+        if stem:
+            body["stem"] = stem
+        result = _engine("post", "/sections", timeout=LONG_TIMEOUT, json=body)
+        return ToolResult(content=json.dumps(result))
+    except Exception as exc:
+        return ToolResult(content=str(exc), is_error=True)
+
+
+@app.post("/tools/harvest")
+def tool_harvest(
+    source_id: str,
+    stem: str = "",
+    kind: str = "both",
+    force: bool = False,
+) -> ToolResult:
+    try:
+        import json
+        body: dict = {"source_id": source_id, "kind": kind, "force": force}
+        if stem:
+            body["stem"] = stem
+        result = _engine("post", "/harvest", timeout=LONG_TIMEOUT, json=body)
+        return ToolResult(content=json.dumps(result))
+    except Exception as exc:
+        return ToolResult(content=str(exc), is_error=True)
+
+
+@app.post("/tools/multisample")
+def tool_multisample(
+    from_path: str,
+    source_id: str = "",
+    low: str = "C2",
+    high: str = "C5",
+    name: str = "",
+    force: bool = False,
+) -> ToolResult:
+    try:
+        import json
+        body: dict = {"from_path": from_path, "low": low, "high": high, "force": force}
+        if source_id:
+            body["source_id"] = source_id
+        if name:
+            body["name"] = name
+        result = _engine("post", "/multisample", timeout=LONG_TIMEOUT, json=body)
+        return ToolResult(content=json.dumps(result))
+    except Exception as exc:
+        return ToolResult(content=str(exc), is_error=True)
+
+
+@app.post("/tools/export-ableton")
+def tool_export_ableton(source_id: str, force: bool = False) -> ToolResult:
+    try:
+        import json
+        result = _engine(
+            "post", "/export-ableton",
+            json={"source_id": source_id, "force": force},
+        )
+        return ToolResult(content=json.dumps(result))
+    except Exception as exc:
+        return ToolResult(content=str(exc), is_error=True)
+
+
+@app.post("/tools/vocals")
+def tool_vocals(source_id: str, stem: str = "vocals", force: bool = False) -> ToolResult:
+    try:
+        import json
+        result = _engine(
+            "post", "/vocals",
+            timeout=LONG_TIMEOUT,
+            json={"source_id": source_id, "stem": stem, "force": force},
+        )
+        return ToolResult(content=json.dumps(result))
+    except Exception as exc:
+        return ToolResult(content=str(exc), is_error=True)
+
+
+@app.post("/tools/identify")
+def tool_identify(source_id: str, force: bool = False) -> ToolResult:
+    try:
+        import json
+        result = _engine("post", "/identify", json={"source_id": source_id, "force": force})
         return ToolResult(content=json.dumps(result))
     except Exception as exc:
         return ToolResult(content=str(exc), is_error=True)

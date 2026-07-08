@@ -11,7 +11,15 @@ The optional MCP bridge at `mcp/server.py` wraps them as tools on port 8100.
 | GET | `/sources` | List all ingested sources | `SourceInfo[]` |
 | GET | `/sources/{id}` | Get source details + assets | `SourceInfo` |
 | POST | `/ingest` | Upload + normalize audio (multipart) | `{ job_id, source_id }` |
-| POST | `/separate` | Split source into 4 stems | `{ job_id }` |
+| POST | `/separate` | Split source into 4 stems (or `--fine` backing vox from `other`) | `{ job_id }` |
+| POST | `/sections` | Structural segmentation | `{ job_id }` |
+| POST | `/harvest` | One-shots + tempo-locked loops | `{ job_id }` |
+| POST | `/multisample` | Repitch keyboard kit from a chop | `{ job_id }` |
+| POST | `/export-ableton` | Drag-ready export folder | `{ job_id }` |
+| POST | `/vocals` | Pitch / autotune analysis on a vocal stem | `{ job_id }` |
+| GET | `/sources/{id}/vocals` | Read vocal report JSON | `VocalReport` |
+| POST | `/identify` | Label each stem layer | `{ job_id }` |
+| GET | `/sources/{id}/identify` | Read identify report JSON | `IdentifyReport` |
 | POST | `/transcribe` | Audio/stem → MIDI | `{ job_id }` |
 | POST | `/analyze` | Tempo + beat detection | `AnalysisResult` |
 | POST | `/pattern` | Build MIDI from PatternSpec | `{ path }` |
@@ -22,7 +30,7 @@ The optional MCP bridge at `mcp/server.py` wraps them as tools on port 8100.
 
 ## Long-running jobs
 
-`ingest`, `separate`, `transcribe`, `generate`, and `timbre` return a `job_id` immediately.
+`ingest`, `separate`, `transcribe`, `generate`, `timbre`, `sections`, `harvest`, `multisample`, `export-ableton`, `vocals`, and `identify` return a `job_id` immediately.
 Poll `GET /jobs/{job_id}` until status is `completed` or `failed`.
 
 ```json

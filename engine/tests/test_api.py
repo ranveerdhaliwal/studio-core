@@ -79,3 +79,25 @@ def test_jobs_empty(client: TestClient):
 def test_job_not_found(client: TestClient):
     resp = client.get("/api/jobs/nonexistent")
     assert resp.status_code == 404
+
+
+def test_vocals_report_not_found(client: TestClient):
+    resp = client.get("/api/sources/nonexistent/vocals")
+    assert resp.status_code == 404
+
+
+def test_identify_report_not_found(client: TestClient):
+    resp = client.get("/api/sources/nonexistent/identify")
+    assert resp.status_code == 404
+
+
+def test_sections_job_enqueue(client: TestClient):
+    resp = client.post("/api/sections", json={"source_id": "missing"})
+    assert resp.status_code == 200
+    assert "job_id" in resp.json()
+
+
+def test_identify_job_enqueue(client: TestClient):
+    resp = client.post("/api/identify", json={"source_id": "missing"})
+    assert resp.status_code == 200
+    assert "job_id" in resp.json()

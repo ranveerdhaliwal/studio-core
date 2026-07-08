@@ -16,8 +16,11 @@ class AssetKind(str, Enum):
     SOURCE = "source"
     AUDIO = "audio"
     STEM = "stem"
-    MIDI = "midi"
+    SECTION = "section"
+    ONESHOT = "oneshot"
     LOOP = "loop"
+    MIDI = "midi"
+    KIT = "kit"
     INSTRUMENT = "instrument"
 
 
@@ -57,6 +60,41 @@ class AnalysisResult(BaseModel):
     bpm: float
     beat_times: list[float] = Field(default_factory=list)
     duration_seconds: float = 0.0
+    key: str | None = None
+    mode: str | None = None
+    key_confidence: float = 0.0
+
+
+class VocalReport(BaseModel):
+    source_id: str
+    stem: str
+    duration_seconds: float = 0.0
+    median_f0_hz: float = 0.0
+    key: str | None = None
+    mode: str | None = None
+    key_confidence: float = 0.0
+    pitch_snap_ratio: float = 0.0
+    vibrato_depth_cents: float = 0.0
+    autotune_likelihood: float = 0.0
+    pitch_contour: list[dict[str, float]] = Field(default_factory=list)
+    report_path: Path | None = None
+    notes: str = ""
+
+
+class LayerLabel(BaseModel):
+    stem: str
+    path: str
+    label: str
+    confidence: float
+    traits: dict[str, Any] = Field(default_factory=dict)
+    pass_name: str | None = None
+    parent_stem: str | None = None
+
+
+class IdentifyReport(BaseModel):
+    source_id: str
+    layers: list[LayerLabel] = Field(default_factory=list)
+    report_path: Path | None = None
 
 
 # ---------------------------------------------------------------------------

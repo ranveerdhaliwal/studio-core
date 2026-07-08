@@ -6,6 +6,7 @@ from studio_core.config import get_settings
 from studio_core.library import (
     add_asset,
     load_manifest,
+    resolve_asset_path,
 )
 from studio_core.logging import get_logger
 from studio_core.models import AssetKind, SourceManifest
@@ -38,10 +39,13 @@ def separate(
     audio_assets = manifest.find_assets(AssetKind.AUDIO)
     if not audio_assets:
         raise ValueError(f"No audio asset in manifest for '{source_id}' — run ingest first")
-    audio_path = Path(audio_assets[0].path)
+    audio_path = resolve_asset_path(audio_assets[0].path, settings)
     if not audio_path.is_file():
         raise FileNotFoundError(f"Audio file missing: {audio_path}")
 
+    from studio_core.cuda_path import ensure_cuda_lib_path
+
+    ensure_cuda_lib_path()
     from audio_separator.separator import Separator  # type: ignore[import-untyped]
 
     output_dir = settings.studio_shared_root / "stems" / source_id
@@ -65,6 +69,9 @@ def separate(
     for fpath_str in output_files:
         fpath = Path(fpath_str)
         if not fpath.is_file():
+            fpath = output_dir / fpath.name
+        if not fpath.is_file():
+            logger.warning("Separator output missing: %s", fpath_str)
             continue
         stem_name = _classify_stem(fpath.stem)
         manifest = add_asset(
