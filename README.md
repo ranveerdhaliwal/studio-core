@@ -14,14 +14,14 @@ Local-first, AI-assisted music studio toolkit. Produces materials (stems, loops,
 
 ## How AI fits in
 
-There are **three separate layers**. Don't conflate them:
+There are a few separate layers. Don't conflate them:
 
 | Layer | What it is | When you need it |
 |-------|------------|------------------|
 | **Cursor / chat (Claude, Gemini, etc.)** | Your AI assistant for *any* task — arrange in Ableton, chain engine jobs, explain workflows, write MIDI ideas | Always, if you want chat help. Set API keys in **Cursor Settings → Models**. No keys in this repo. |
 | **MCP servers** | How Cursor *talks to* Ableton and the engine (`ableton-mcp`, optional `daw/mcp/`) | When you want "separate this song" or "add horns every other beat" from chat |
 | **ComfyUI + ACE-Step** | Local **audio generation** — text prompt → loop file | Generate loops only. Optional. |
-| **MiniMax Music 3** | Local **full-song** gen (text + lyrics → mix) | `studio generate --backend music3`. Isolated venv; ~63 GB weights. Optional. |
+| **MiniMax Music 3** | Local **full-song** gen (text + lyrics → mix) | `studio generate --backend music3`. Isolated venv; weights optional until you generate. |
 
 **ComfyUI is not the brain of this app.** It's one backend for one feature (`studio generate`). Stem separation, transcription, patterns, timbre, ingest — all run without ComfyUI and without any LLM.
 
@@ -34,13 +34,14 @@ There are **three separate layers**. Don't conflate them:
    - `studio-core` engine MCP (optional) — trigger ingest/separate/generate from the same chat
 2. **Engine** — `studio serve` on your Windows box (heavy audio/ML)
 3. **Panel** — browser UI for upload/stems/generate (no AI required)
-4. **ComfyUI** — only if you use Generate loops locally
+4. **ComfyUI** — only if you use ACE-Step generate loops locally
+5. **Music 3** — only if you generate full songs (`--backend music3`); isolated venv, not the core engine
 
 ### What runs without API keys
 
 - Full panel (upload, stems, patterns)
-- All CLI commands except `generate` (needs ComfyUI) and `timbre` (needs RAVE models)
-- `studio doctor` — ComfyUI check fails gracefully; other checks still run
+- All CLI commands except `generate` (ACE-Step needs ComfyUI; Music 3 needs its own venv + weights) and `timbre` (needs RAVE models)
+- `studio doctor` — ComfyUI / Music 3 checks fail gracefully; other checks still run
 
 ### Optional: direct LLM APIs in the engine
 
@@ -51,9 +52,24 @@ Not built yet. If you want the **panel** or **engine** to call Claude/Gemini dir
 ```bash
 cd engine
 cp .env.example .env   # edit STUDIO_SHARED_ROOT
-uv sync
-uv run studio doctor
+uv sync --extra ml --extra dev
+uv run studio doctor    # optional fails (ComfyUI, Music 3, ACE-Step fixture) are expected
 ```
+
+### Optional: MiniMax Music 3 (full-song generate)
+
+Does **not** go into the core venv. Weights (~63 GB) are not in git — download only when you want to generate.
+
+```bash
+cd engine
+python scripts/setup_music3.py              # isolated .venv-music3 + pip (no weights)
+python scripts/setup_music3.py --download   # later: ~63 GB into studio-shared/models/
+
+uv run studio generate "Genre: … BPM: … Vocals: … Arrangement: …" \
+  --backend music3 --lyrics-file lyrics.txt --duration 30 --ingest --force
+```
+
+Then run the usual pipeline on the printed `source_id` (`separate --optimal`, harvest, `export-ableton`). Full notes: [engine/src/studio_core/music3/README.md](engine/src/studio_core/music3/README.md).
 
 ## Layout
 

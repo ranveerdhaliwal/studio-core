@@ -84,8 +84,8 @@ cd engine && uv lock && uv sync --extra ml --extra dev
 uv run studio doctor   # expect 16/20; ML imports + PyTorch CUDA must pass
 ```
 
-Pins: `numpy<2` (TensorFlow), `onnxruntime-gpu` (audio-separator). WSL GPU: RTX 5070,
-CUDA via PyTorch 2.12+cu130. Models download to `/tmp/audio-separator-models/` on first run.
+Pins: `numpy<2` (TensorFlow), `onnx<1.19` (Kim), `torch>=2.12,<2.13` (2.13 segfaulted on this 5070/WSL).
+`onnxruntime-gpu` (audio-separator). WSL GPU: RTX 5070, CUDA via PyTorch **2.12.1+cu130**. Models download to `/tmp/audio-separator-models/` on first run.
 
 **Not built yet:** ACE-Step API fixture for `studio generate` (ComfyUI sibling install ready).
 Music 3 CLI/API backend is stubbed; first real gen needs `scripts/setup_music3.py --download`.

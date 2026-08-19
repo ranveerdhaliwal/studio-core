@@ -24,6 +24,7 @@ ml = [
     "basic-pitch>=0.4.0",
     "onnxruntime-gpu>=1.19.0",  # audio-separator imports ort; GPU build for CUDA/WSL
     "onnx>=1.14,<1.19",  # Kim_Vocal_2 + TF/basic-pitch need ml-dtypes 0.2.x
+    "torch>=2.12,<2.13",  # 2.13 segfaulted on this RTX 5070 / WSL stack
 ]
 
 timbre = [
@@ -31,7 +32,7 @@ timbre = [
 ]
 dev = [
     "pytest>=8.0.0",
-    "ruff>=0.8.0",
+    "ruff>=0.8.0,<0.16",  # 0.16 enables 75 extra lints; upgrade in a dedicated pass
 ]
 
 [project.scripts]
