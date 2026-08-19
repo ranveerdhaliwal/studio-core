@@ -1,7 +1,8 @@
-"""Loop generation via ACE-Step on ComfyUI.
+"""Loop / song generation.
 
-Loads the workflow fixture, injects prompt/params, POSTs to /prompt,
-polls /history, pulls audio from /view.
+ACE-Step via ComfyUI (`backend=acestep`) or MiniMax Music 3
+(`backend=music3`, isolated venv or SGLang HTTP). See
+`studio_core/music3/README.md`.
 """
 
 import json
@@ -24,9 +25,17 @@ WORKFLOW_FILE = FIXTURE_DIR / "acestep_workflow.api.json"
 
 def _load_workflow() -> dict:
     if not WORKFLOW_FILE.is_file():
+        from studio_core.comfyui_paths import ace_step_blueprint_path, resolve_comfyui_root
+
+        root = resolve_comfyui_root()
+        blueprint = ace_step_blueprint_path()
+        extra = ""
+        if blueprint:
+            extra = f"\nComfyUI blueprint: {blueprint}\nOpen it → Save (API Format) → {WORKFLOW_FILE}"
+        elif root:
+            extra = f"\nComfyUI root: {root}"
         raise FileNotFoundError(
-            f"ACE-Step workflow fixture not found: {WORKFLOW_FILE}\n"
-            "Capture it from ComfyUI (Save API Format) before using generate."
+            f"ACE-Step workflow fixture not found: {WORKFLOW_FILE}{extra}"
         )
     return json.loads(WORKFLOW_FILE.read_text(encoding="utf-8"))
 
@@ -52,6 +61,37 @@ def _inject_params(workflow: dict, req: GenerateRequest) -> dict:
 
 
 def generate(
+    req: GenerateRequest,
+    *,
+    force: bool = False,
+    poll_interval: float = 2.0,
+    timeout: float = 300.0,
+) -> Path:
+    """Generate audio, then optionally ingest it as a new source.
+
+    ``backend=acestep`` (default): ACE-Step via ComfyUI.
+    ``backend=music3``: MiniMax Music 3 (isolated venv or SGLang HTTP).
+    """
+    backend = (req.backend or "acestep").strip().lower()
+    if backend == "music3":
+        from studio_core.generate_music3 import generate_music3
+
+        path = generate_music3(req, force=force)
+    elif backend in {"acestep", "ace-step", "comfyui"}:
+        path = generate_acestep(
+            req, force=force, poll_interval=poll_interval, timeout=timeout
+        )
+    else:
+        raise ValueError(f"Unknown generate backend '{req.backend}' (use acestep or music3)")
+
+    if req.ingest:
+        from studio_core.ingest import ingest
+
+        ingest(path, force=force)
+    return path
+
+
+def generate_acestep(
     req: GenerateRequest,
     *,
     force: bool = False,

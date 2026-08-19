@@ -61,6 +61,7 @@ def tool_ingest(file_path: str, force: bool = False) -> ToolResult:
 def tool_separate(
     source_id: str,
     force: bool = False,
+    optimal: bool = False,
     fine: bool = False,
     fine_stem: str = "other",
 ) -> ToolResult:
@@ -72,6 +73,7 @@ def tool_separate(
             json={
                 "source_id": source_id,
                 "force": force,
+                "optimal": optimal,
                 "fine": fine,
                 "fine_stem": fine_stem,
                 "fine_mode": "vocals",
@@ -106,10 +108,26 @@ def tool_analyze(source_id: str, stem: str | None = None) -> ToolResult:
 
 
 @app.post("/tools/generate")
-def tool_generate(prompt: str, duration: float = 8.0) -> ToolResult:
+def tool_generate(
+    prompt: str,
+    duration: float = 8.0,
+    backend: str = "acestep",
+    lyrics: str = "",
+    ingest: bool = False,
+) -> ToolResult:
     try:
         import json
-        result = _engine("post", "/generate", json={"prompt": prompt, "duration": duration})
+        result = _engine(
+            "post",
+            "/generate",
+            json={
+                "prompt": prompt,
+                "duration": duration,
+                "backend": backend,
+                "lyrics": lyrics,
+                "ingest": ingest,
+            },
+        )
         return ToolResult(content=json.dumps(result))
     except Exception as exc:
         return ToolResult(content=str(exc), is_error=True)

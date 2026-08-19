@@ -38,6 +38,48 @@ def doctor_cmd() -> None:
 # Phase 1 — ingest
 # ---------------------------------------------------------------------------
 
+@app.command("download")
+def download_cmd(
+    url: Annotated[str, typer.Argument(help="YouTube URL to download as MP3")],
+    force: bool = typer.Option(False, "--force", help="Re-download even if file exists"),
+) -> None:
+    """Download YouTube audio as MP3 into studio-shared/sources/."""
+    from studio_core.youtube.download import download_youtube_audio
+
+    path = download_youtube_audio(url, force=force)
+    typer.echo(f"Downloaded → {path}")
+
+
+@app.command("fetch")
+def fetch_cmd(
+    url: Annotated[str, typer.Argument(help="YouTube URL")],
+    force: bool = typer.Option(False, "--force", help="Re-run all pipeline steps"),
+    no_separate: bool = typer.Option(False, "--no-separate", help="Skip stem separation"),
+    no_analyze: bool = typer.Option(False, "--no-analyze", help="Skip BPM/key analysis"),
+    no_identify: bool = typer.Option(False, "--no-identify", help="Skip stem layer identification"),
+    model: Optional[str] = typer.Option(None, "--model", help="Override separator model"),
+) -> None:
+    """YouTube → MP3 → ingest → separate → analyze → identify (one shot)."""
+    from studio_core.models import AssetKind
+    from studio_core.youtube.fetch import fetch_from_youtube
+
+    result = fetch_from_youtube(
+        url,
+        force=force,
+        separate_stems=not no_separate,
+        analyze_tempo=not no_analyze,
+        identify_stems=not no_identify,
+        model_name=model,
+    )
+    stems = result.manifest.find_assets(AssetKind.STEM)
+    typer.echo(f"Source ID: {result.source_id}")
+    typer.echo(f"MP3:       {result.mp3_path}")
+    typer.echo(f"Steps:     download ingest separate={result.separated} analyze={result.analyzed} identify={result.identified}")
+    typer.echo(f"Stems:     {len(stems)}")
+    for s in stems:
+        typer.echo(f"  [{s.meta.get('stem', '?')}] {s.path}")
+
+
 @app.command("ingest")
 def ingest_cmd(
     path: Annotated[Path, typer.Argument(help="Path to audio/video file")],
@@ -63,14 +105,19 @@ def separate_cmd(
     source_id: Annotated[str, typer.Argument(help="Source ID from ingest")],
     force: bool = typer.Option(False, "--force", help="Re-separate even if stems exist"),
     model: Optional[str] = typer.Option(None, "--model", help="Override separator model"),
-    fine: bool = typer.Option(False, "--fine", help="Fine pass: extract backing vocals from other"),
+    optimal: bool = typer.Option(False, "--optimal", help="Multi-pass: Demucs 4-stem + Kim on other"),
+    fine: bool = typer.Option(False, "--fine", help="Fine pass only: extract backing vocals from other"),
     fine_stem: str = typer.Option("other", "--fine-stem", help="Stem to refine when --fine"),
     fine_mode: str = typer.Option("vocals", "--fine-mode", help="vocals | 6stem"),
 ) -> None:
-    """Separate an ingested source into stems (4-stem, or --fine for second pass)."""
+    """Separate an ingested source into stems (4-stem, --optimal multi-pass, or --fine)."""
     from studio_core.models import AssetKind
 
-    if fine:
+    if optimal:
+        from studio_core.separate_pipeline import separate_optimal
+
+        manifest = separate_optimal(source_id, force=force)
+    elif fine:
         from studio_core.separate_fine import separate_fine
 
         manifest = separate_fine(
@@ -295,18 +342,53 @@ def pattern_cmd(
 
 @app.command("generate")
 def generate_cmd(
-    prompt: Annotated[str, typer.Argument(help="Text prompt for loop generation")],
+    prompt: Annotated[str, typer.Argument(help="Style prompt (ACE-Step) or Music 3 caption")],
     duration: float = typer.Option(8.0, "--duration", help="Duration in seconds"),
     seed: Optional[int] = typer.Option(None, "--seed", help="Random seed"),
     source_id: Optional[str] = typer.Option(None, "--id", help="Attach to a source manifest"),
+    backend: str = typer.Option("acestep", "--backend", help="acestep (ComfyUI) or music3"),
+    lyrics: Optional[str] = typer.Option(None, "--lyrics", help="Music 3 lyrics with [Verse]/[Chorus] tags"),
+    lyrics_file: Optional[Path] = typer.Option(
+        None, "--lyrics-file", help="Read Music 3 lyrics from a text file"
+    ),
+    instrumental: bool = typer.Option(False, "--instrumental", help="Music 3 with [Instrumental] lyrics"),
+    ingest: bool = typer.Option(
+        False, "--ingest", help="Normalize the WAV into the library (new source_id)"
+    ),
+    force: bool = typer.Option(False, "--force", help="Redo even if output already exists"),
 ) -> None:
-    """Generate an audio loop via ACE-Step (ComfyUI)."""
+    """Generate audio: ACE-Step loop (ComfyUI) or MiniMax Music 3 song."""
     from studio_core.generate import generate
+    from studio_core.library import source_id_from_path
     from studio_core.models import GenerateRequest
 
-    req = GenerateRequest(prompt=prompt, duration=duration, seed=seed, source_id=source_id)
-    path = generate(req)
+    lyric_text = lyrics or ""
+    if lyrics_file is not None:
+        lyric_text = lyrics_file.read_text(encoding="utf-8")
+    if instrumental and not lyric_text.strip():
+        lyric_text = "[Instrumental]\n"
+    if backend.strip().lower() == "music3" and not lyric_text.strip():
+        raise typer.BadParameter(
+            "music3 needs --lyrics, --lyrics-file, or --instrumental",
+            param_hint="--lyrics",
+        )
+
+    req = GenerateRequest(
+        prompt=prompt,
+        duration=duration,
+        seed=seed,
+        source_id=source_id,
+        backend=backend,
+        lyrics=lyric_text,
+        ingest=ingest,
+    )
+    path = generate(req, force=force)
     typer.echo(f"Generated → {path}")
+    if ingest:
+        sid = source_id_from_path(path)
+        typer.echo(f"Ingested source_id={sid}")
+        typer.echo(f"Next: uv run studio separate {sid} --optimal")
+        typer.echo(f"      uv run studio export-ableton {sid} --force")
 
 
 # ---------------------------------------------------------------------------

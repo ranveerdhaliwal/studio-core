@@ -1,7 +1,7 @@
 # studio-core — how to use it
 
 Turn any song into **playable material**: chop it into pieces, harvest hits and loops, build
-kits for your MiniLab, then drag everything into Ableton. **Last updated:** 2026-07-05.
+kits for your MiniLab, then drag everything into Ableton. **Last updated:** 2026-08-14.
 
 You will mostly drive this **from Cursor** ("separate Saun Di Jhadi", "harvest the hook",
 "export for Ableton"). This doc is the reference for you and for the agent.
@@ -84,22 +84,27 @@ Example output: `BPM: 99.4`, `Key: A major (conf 0.28)`.
 
 ```bash
 uv run studio separate <ID>
-uv run studio separate <ID> --force        # redo
+uv run studio separate <ID> --optimal --force   # Demucs 4-stem + Kim Vocal 2 on other
+uv run studio separate <ID> --force        # redo coarse only
 ```
 
-Output: `studio-shared/stems/<ID>/*_(Vocals|Drums|Bass|Other)_htdemucs_ft.wav`
+**Prefer `--optimal`** for new tracks (two automatic passes):
 
-**Fine separation** — when `other` still has backing vocals / hooks buried in the mix:
+1. **HTDemucs** (`htdemucs_ft`) → `vocals` / `drums` / `bass` / `other`
+2. **Kim Vocal 2** on `other` → `backing_vocals` + `other_instrumental`
 
 ```bash
+uv run studio separate <ID> --optimal --force
+# Coarse only:
+uv run studio separate <ID> --force
+# Fine only (Kim on existing other stem):
 uv run studio separate <ID> --fine --fine-stem other --force
-# → backing_vocals + other_instrumental under stems/<ID>/fine_other/
-
-# Or full 6-stem Demucs on the mix (guitar, piano, …):
+# Full 6-stem Demucs on the mix (guitar, piano, …):
 uv run studio separate <ID> --fine --fine-mode 6stem --force
 ```
 
-First run downloads models (~300MB) to `/tmp/audio-separator-models/`.
+Output: `studio-shared/stems/<ID>/` (coarse) and `…/fine_other/` (Kim).
+First run downloads models to `/tmp/audio-separator-models/`.
 
 ### Vocals analysis (pitch / autotune likelihood)
 
@@ -164,6 +169,25 @@ Output: `studio-shared/exports/<ID>/` with stems, sections, loops, kits, and `RE
 uv run studio pattern --bpm 140 --kick 1,5,9,13 --snare 5,13 --hihat 16th
 ```
 
+### Generate a new AI song (Music 3)
+
+Music 3 writes a **new mixed song** from a style caption + lyrics. It does **not** load
+your SFZ kits, and it cannot mash drums from one track with vocals from another.
+
+```bash
+uv run studio generate "Genre: punjabi pop. BPM: 140. Male vocal, dhol, synth bass." \
+  --backend music3 --lyrics-file lyrics.txt --duration 30 --ingest --force
+# → copy source_id, then separate --optimal → harvest → export-ableton
+```
+
+**Sample an existing song into Ableton:** `ingest` / `fetch` that file — do not feed it
+to Music 3. Then the usual stem/harvest/export path.
+
+ACE-Step (`studio generate "…"` with no `--backend`) is still the ComfyUI loop path
+(needs the API fixture).
+
+See `engine/src/studio_core/music3/README.md`.
+
 ---
 
 ## Example: full pass on Saun Di Jhadi
@@ -172,16 +196,18 @@ Source ID: `Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e`
 
 ```bash
 cd engine
-uv run studio analyze Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e
-uv run studio separate Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e
-uv run studio separate Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e --fine --fine-stem other --force
-uv run studio sections Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e --stem other --force
-uv run studio harvest Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e --stem backing_vocals --kind both --force
-uv run studio harvest Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e --stem other --kind both --force
-uv run studio vocals Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e --stem vocals
-uv run studio identify Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e
-uv run studio export-ableton Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e --force
+ID=Saun_Di_Jhadi_-_OtaaL__Official_Video___P9bTSWB1cnc__c10d154e
+uv run studio analyze "$ID"
+uv run studio separate "$ID" --optimal --force
+uv run studio sections "$ID" --stem other --force
+uv run studio harvest "$ID" --stem backing_vocals --kind both --force
+uv run studio harvest "$ID" --stem other --kind both --force
+uv run studio vocals "$ID" --stem vocals
+uv run studio identify "$ID"
+uv run studio export-ableton "$ID" --force
 ```
+
+Listen to `stems/…/fine_other/*_(Vocals)_Kim_Vocal_2.wav` for the repeating hook vox.
 
 Then in Ableton: add `engine/studio-shared` to **Places**, open the export folder, set
 tempo to **~140–150** (analyzer reads ~99 — trap half-time; trust your ears).
@@ -201,7 +227,7 @@ tempo to **~140–150** (analyzer reads ~99 — trap half-time; trust your ears)
 - **Saun Di Jhadi BPM:** reads ~99 but feels ~140–150 — double-time in Ableton.
 - **Key confidence** is low on full mixes; use `--stem other` or `--stem vocals` after
   separation for better reads.
-- **Doctor 16/20** is normal. Optional fails: ComfyUI, RAVE, ACE-Step fixture.
+- **Doctor 16/20** is normal. Optional fails: ComfyUI, RAVE, ACE-Step fixture, Music 3.
 - **Re-run with `--force`** to overwrite previous output.
 - **Sampling** for learning/personal use is fine; commercial releases need clearance.
 
@@ -215,6 +241,8 @@ Examples:
 - "Harvest one-shots from Saun Di Jhadi drums stem"
 - "Build a multisample kit from the Bollywood hook in `other`"
 - "Export Wyclef for Ableton"
+- "Generate a 30s Music 3 sketch with these lyrics, ingest it, export to Ableton"
+- "Sample this YouTube track into Ableton" (fetch — not Music 3)
 - "Analyze key on Saun Di Jhadi vocals stem"
 
 See `AGENTS.md` for the full agent playbook and `PLAN.md` for goals and roadmap.

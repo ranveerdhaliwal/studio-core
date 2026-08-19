@@ -36,11 +36,21 @@ class Settings(BaseSettings):
         default="http://localhost:8188",
         validation_alias="COMFYUI_BASE_URL",
     )
+    comfyui_root: Path = Field(
+        default=Path(""),
+        validation_alias="COMFYUI_ROOT",
+    )
     separator_model: str = Field(default="", validation_alias="SEPARATOR_MODEL")
     timbre_backend: str = Field(default="rave", validation_alias="TIMBRE_BACKEND")
     api_host: str = Field(default="0.0.0.0", validation_alias="API_HOST")
     api_port: int = Field(default=8000, validation_alias="API_PORT")
     log_level: str = Field(default="INFO", validation_alias="LOG_LEVEL")
+    youtube_cookies_file: str = Field(default="", validation_alias="YOUTUBE_COOKIES_FILE")
+    youtube_cookies_browser: str = Field(default="", validation_alias="YOUTUBE_COOKIES_BROWSER")
+    music3_base_url: str = Field(default="", validation_alias="MUSIC3_BASE_URL")
+    music3_model_path: str = Field(default="", validation_alias="MUSIC3_MODEL_PATH")
+    music3_python: str = Field(default="", validation_alias="MUSIC3_PYTHON")
+    music3_offload: bool = Field(default=True, validation_alias="MUSIC3_OFFLOAD")
 
     def shared_subdirs(self) -> list[Path]:
         return [self.studio_shared_root / name for name in SHARED_SUBDIRS]

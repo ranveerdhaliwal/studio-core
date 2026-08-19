@@ -57,6 +57,9 @@ def test_generate_request():
     req = GenerateRequest(prompt="lofi beat", duration=12.0, seed=42)
     assert req.prompt == "lofi beat"
     assert req.duration == 12.0
+    assert req.backend == "acestep"
+    assert req.lyrics == ""
+    assert req.ingest is False
 
 
 def test_analysis_result():

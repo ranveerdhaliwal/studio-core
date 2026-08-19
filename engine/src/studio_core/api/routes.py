@@ -150,6 +150,60 @@ async def ingest_upload(
 
 
 # ---------------------------------------------------------------------------
+# YouTube fetch (download + pipeline)
+# ---------------------------------------------------------------------------
+
+class FetchRequest(BaseModel):
+    url: str
+    force: bool = False
+    separate_stems: bool = True
+    analyze_tempo: bool = True
+    identify_stems: bool = True
+    model: str | None = None
+
+
+class FetchResponse(BaseModel):
+    job_id: str
+
+
+@router.post("/fetch", response_model=FetchResponse)
+def fetch_endpoint(
+    req: FetchRequest,
+    background_tasks: BackgroundTasks,
+) -> FetchResponse:
+    job = _make_job("fetch", req.model_dump())
+
+    def _run() -> None:
+        try:
+            job.status = JobStatus.RUNNING
+            from studio_core.youtube.fetch import fetch_from_youtube
+
+            result = fetch_from_youtube(
+                req.url,
+                force=req.force,
+                separate_stems=req.separate_stems,
+                analyze_tempo=req.analyze_tempo,
+                identify_stems=req.identify_stems,
+                model_name=req.model,
+            )
+            _finish_job(
+                job.job_id,
+                result={
+                    "source_id": result.source_id,
+                    "mp3_path": str(result.mp3_path),
+                    "separated": result.separated,
+                    "analyzed": result.analyzed,
+                    "identified": result.identified,
+                },
+            )
+        except Exception as exc:
+            _finish_job(job.job_id, error=str(exc))
+
+    background_tasks.add_task(_run)
+    return FetchResponse(job_id=job.job_id)
+
+
+# ---------------------------------------------------------------------------
 # Separate
 # ---------------------------------------------------------------------------
 
@@ -157,6 +211,7 @@ class SeparateRequest(BaseModel):
     source_id: str
     force: bool = False
     model: str | None = None
+    optimal: bool = False
     fine: bool = False
     fine_stem: str = "other"
     fine_mode: str = "vocals"
@@ -172,7 +227,10 @@ def separate_endpoint(
     def _run() -> None:
         try:
             job.status = JobStatus.RUNNING
-            if req.fine:
+            if req.optimal:
+                from studio_core.separate_pipeline import separate_optimal
+                manifest = separate_optimal(req.source_id, force=req.force)
+            elif req.fine:
                 from studio_core.separate_fine import separate_fine
                 manifest = separate_fine(
                     req.source_id,

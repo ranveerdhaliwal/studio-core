@@ -20,7 +20,8 @@ There are **three separate layers**. Don't conflate them:
 |-------|------------|------------------|
 | **Cursor / chat (Claude, Gemini, etc.)** | Your AI assistant for *any* task — arrange in Ableton, chain engine jobs, explain workflows, write MIDI ideas | Always, if you want chat help. Set API keys in **Cursor Settings → Models**. No keys in this repo. |
 | **MCP servers** | How Cursor *talks to* Ableton and the engine (`ableton-mcp`, optional `daw/mcp/`) | When you want "separate this song" or "add horns every other beat" from chat |
-| **ComfyUI + ACE-Step** | Local **audio generation only** — text prompt → loop file | Only for the **Generate** workflow. Optional. Everything else works without it. |
+| **ComfyUI + ACE-Step** | Local **audio generation** — text prompt → loop file | Generate loops only. Optional. |
+| **MiniMax Music 3** | Local **full-song** gen (text + lyrics → mix) | `studio generate --backend music3`. Isolated venv; ~63 GB weights. Optional. |
 
 **ComfyUI is not the brain of this app.** It's one backend for one feature (`studio generate`). Stem separation, transcription, patterns, timbre, ingest — all run without ComfyUI and without any LLM.
 

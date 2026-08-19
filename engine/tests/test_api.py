@@ -101,3 +101,9 @@ def test_identify_job_enqueue(client: TestClient):
     resp = client.post("/api/identify", json={"source_id": "missing"})
     assert resp.status_code == 200
     assert "job_id" in resp.json()
+
+
+def test_separate_optimal_job_enqueue(client: TestClient):
+    resp = client.post("/api/separate", json={"source_id": "missing", "optimal": True})
+    assert resp.status_code == 200
+    assert "job_id" in resp.json()

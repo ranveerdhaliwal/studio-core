@@ -3,6 +3,8 @@
 from pathlib import Path
 
 from studio_core.config import get_settings
+from studio_core.separation_models import COARSE_4STEM
+from studio_core.separation_runner import run_separator
 from studio_core.library import (
     add_asset,
     load_manifest,
@@ -46,20 +48,10 @@ def separate(
     from studio_core.cuda_path import ensure_cuda_lib_path
 
     ensure_cuda_lib_path()
-    from audio_separator.separator import Separator  # type: ignore[import-untyped]
 
     output_dir = settings.studio_shared_root / "stems" / source_id
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    separator = Separator(
-        output_dir=str(output_dir),
-        output_format="wav",
-    )
-    model = model_name or settings.separator_model or "htdemucs_ft.yaml"
-    separator.load_model(model_filename=model)
-
-    logger.info("Separating %s with model %s → %s", audio_path, model, output_dir)
-    output_files = separator.separate(str(audio_path))
+    model = model_name or settings.separator_model or COARSE_4STEM
+    output_files = run_separator(audio_path, output_dir, model)
     logger.info("Separator returned: %s", output_files)
 
     if force:

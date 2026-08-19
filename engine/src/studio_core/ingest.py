@@ -3,6 +3,7 @@
 import subprocess
 from pathlib import Path
 
+from studio_core.binpath import resolve_bin
 from studio_core.config import get_settings
 from studio_core.library import (
     add_asset,
@@ -57,7 +58,7 @@ def ingest(
     wav_path = shared_path("audio", wav_name, settings)
 
     cmd = [
-        "ffmpeg", "-y",
+        resolve_bin("ffmpeg"), "-y",
         "-i", str(file_path),
         "-ar", "44100",
         "-ac", "2",

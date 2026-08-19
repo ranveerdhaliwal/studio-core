@@ -18,15 +18,15 @@ from studio_core.library import (
 )
 from studio_core.logging import get_logger
 from studio_core.models import AssetKind, SourceManifest
+from studio_core.separation_models import FULL_6STEM, VOCAL_2WAY
+from studio_core.separation_runner import run_separator
 from studio_core.separate import _classify_stem
 
 logger = get_logger("separate")
 
-# Re-run Demucs on a mixed stem (e.g. ``other``) — vocals output ≈ backing/hook vox.
-# Kim_Vocal_2.onnx is sharper but needs ml-dtypes>=0.5 (conflicts with basic-pitch TF).
-VOCAL_REFINE_MODEL = "htdemucs_ft.yaml"
-# Full 6-stem Demucs (adds guitar + piano vs 4-stem).
-SIX_STEM_MODEL = "htdemucs_6s.yaml"
+# Kim Vocal 2 — best 2-way split; requires onnx<1.19 (pinned in pyproject ml extra).
+VOCAL_REFINE_MODEL = VOCAL_2WAY
+SIX_STEM_MODEL = FULL_6STEM
 
 
 def _run_separator(
@@ -34,16 +34,7 @@ def _run_separator(
     output_dir: Path,
     model: str,
 ) -> list[str]:
-    from studio_core.cuda_path import ensure_cuda_lib_path
-
-    ensure_cuda_lib_path()
-    from audio_separator.separator import Separator  # type: ignore[import-untyped]
-
-    output_dir.mkdir(parents=True, exist_ok=True)
-    separator = Separator(output_dir=str(output_dir), output_format="wav")
-    separator.load_model(model_filename=model)
-    logger.info("Fine separate %s with %s → %s", audio_path, model, output_dir)
-    return separator.separate(str(audio_path))
+    return run_separator(audio_path, output_dir, model)
 
 
 def _map_fine_stem(filename: str, *, parent: str | None, mode: str) -> str:
@@ -52,11 +43,13 @@ def _map_fine_stem(filename: str, *, parent: str | None, mode: str) -> str:
     lower = filename.lower()
 
     if mode == "vocals" and parent:
-        if base == "vocals" or "vocal" in lower:
+        if "instrumental" in lower or "no_vocal" in lower:
+            return "other_instrumental" if parent == "other" else f"{parent}_instrumental"
+        if base == "vocals" or ("vocal" in lower and "instrumental" not in lower):
             return "backing_vocals" if parent == "other" else f"{parent}_vocals"
         if base in ("drums", "bass"):
-            return f"{parent}_{base}"  # bleed from parent stem, keep labeled
-        if base == "other" or "instrumental" in lower or "no_vocal" in lower:
+            return f"{parent}_{base}"
+        if base == "other":
             return "other_instrumental" if parent == "other" else f"{parent}_instrumental"
         return f"{parent}_{base}"
 

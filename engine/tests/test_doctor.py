@@ -19,4 +19,5 @@ def test_run_doctor_returns_checks():
     names = {r.name for r in results}
     assert "ffmpeg on PATH" in names
     assert "STUDIO_SHARED_ROOT writable" in names
+    assert "Music 3 (optional)" in names
     assert all(isinstance(r, CheckResult) for r in results)

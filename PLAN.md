@@ -2,7 +2,7 @@
 
 Turning reference songs into **playable material** so you can jam on the MiniLab and produce your own tracks — across genres, including remixes.
 
-**Last updated:** 2026-07-05
+**Last updated:** 2026-07-16
 
 ---
 
@@ -59,17 +59,19 @@ Ingested to: `engine/studio-shared/audio/` (all 4 ✅)
 |------------|---------|--------|
 | Ingest audio/video → WAV + manifest | `studio ingest <path>` | ✅ done for all 4 |
 | Tempo + beat grid | `studio analyze <id>` | ✅ done (BPM + beats) |
-| **Key / scale detection** | `studio analyze <id>` | ✅ **new — foundation for tuned play** |
-| **Section splitting** | `studio sections <id>` | ✅ **new — structural segments as WAVs** |
-| **One-shot + loop harvest** | `studio harvest <id>` | ✅ **new — transient chops + tempo loops** |
-| **Playable keyboard kit** | `studio multisample --from <chop>` | ✅ **new — tuned repitch kit + SFZ** |
-| **Ableton export folder** | `studio export-ableton <id>` | ✅ **new — drag-ready folder + README** |
-| 4-stem separation | `studio separate <id>` | ✅ GPU ~25–30s/track (2/4 done) |
-| Audio → MIDI | `studio transcribe <id> --stem …` | ✅ code + ml env (not exercised yet) |
-| MIDI drum/bass patterns | `studio pattern …` | ✅ done |
-| Loop generation (ComfyUI) | `studio generate "…"` | optional, needs ComfyUI |
+| **Key / scale detection** | `studio analyze <id>` | ✅ |
+| **Section splitting** | `studio sections <id>` | ✅ |
+| **One-shot + loop harvest** | `studio harvest <id>` | ✅ |
+| **Playable keyboard kit** | `studio multisample --from <chop>` | ✅ |
+| **Ableton export folder** | `studio export-ableton <id>` | ✅ |
+| 4-stem + Kim fine (`--optimal`) | `studio separate <id> --optimal` | ✅ GPU; Saun Di Kim-verified |
+| Vocals / identify reports | `studio vocals` / `identify` | ✅ |
+| Audio → MIDI | `studio transcribe <id> --stem …` | ✅ code + ml env |
+| MIDI drum/bass patterns | `studio pattern …` | ✅ |
+| Loop generation (ComfyUI) | `studio generate "…"` | ⏳ needs API fixture from sibling ComfyUI |
+| Full-song gen (Music 3) | `studio generate --backend music3` | ⏳ wrapper ready; isolated venv + ~63 GB weights not downloaded |
 | Timbre transfer (RAVE) | `studio timbre …` | code exists, needs models |
-| HTTP API + MCP bridge | `studio serve`, `daw/mcp/` | ✅ scaffold (new commands not yet exposed over HTTP) |
+| HTTP API + MCP bridge | `studio serve`, `daw/mcp/` | ✅ includes optimal/fine/harvest/export |
 
 **Stems make harvest/sections cleaner** — run `separate` first, then target `--stem other`
 for hooks. Commands and agent playbook: `AGENTS.md`, user how-to: `USER_GUIDE.md`.
@@ -85,7 +87,8 @@ uv run studio doctor   # expect 16/20; ML imports + PyTorch CUDA must pass
 Pins: `numpy<2` (TensorFlow), `onnxruntime-gpu` (audio-separator). WSL GPU: RTX 5070,
 CUDA via PyTorch 2.12+cu130. Models download to `/tmp/audio-separator-models/` on first run.
 
-**Not built yet:** vocal/autotune analysis (`studio vocals`, intentionally later).
+**Not built yet:** ACE-Step API fixture for `studio generate` (ComfyUI sibling install ready).
+Music 3 CLI/API backend is stubbed; first real gen needs `scripts/setup_music3.py --download`.
 
 ---
 
@@ -129,14 +132,14 @@ same lineage as Truth Hurts "Addictive". Bollywood hook + trap drums + Punjabi r
 
 | The loop needs | Today | Gap |
 |----------------|-------|-----|
-| Isolated pieces to sample | 4-stem `separate` | **Medium** — 2/4 tracks done; finish remaining |
-| Finer splits (kick/snare, hook vs. synth) | `other` is everything mixed | Medium — `separate --fine` (not built) |
+| Isolated pieces to sample | 4-stem + Kim fine (`--optimal`) | ✅ Saun Di; re-run optimal on other 3 |
+| Finer splits (hook vox vs synth) | Kim on `other` → `backing_vocals` | ✅ via `--optimal` / `--fine` |
 | "Take what I like" — sections/one-shots/loops | `sections`, `harvest` | ✅ built — run per-stem after separate |
 | Know the **pitch/key** of a chop | `analyze` key | ✅ closed |
 | Turn a chop into a **playable keyboard instrument** | `multisample` | ✅ built |
 | Play new melodies in a sampled timbre | `timbre` (needs RAVE models) | Medium |
-| Fast one-drag import into Ableton | manual | Medium — `export-ableton` |
-| Match my own vocal autotune | none | Low (later) |
+| Fast one-drag import into Ableton | `export-ableton` | ✅ |
+| Match my own vocal autotune | `studio vocals` report | ✅ heuristic report (not a retuner) |
 
 ---
 
@@ -163,8 +166,9 @@ stem. Verified on all four tracks.
 One folder per song under `exports/<id>/`: stems, sections, one-shots, loops, kits, MIDI, plus
 a README with BPM + key + contents. (`.als` generation intentionally skipped — gzipped XML.)
 
-### P3 — Vocal / autotune analysis  ·  `studio vocals`  (later, not built)
-Pitch contour, detected key, autotune-likelihood, retune notes. Demoted per your priority.
+### P3 — Vocal / autotune analysis  ·  ✅ `studio vocals` done
+Pitch snap ratio, vibrato depth, autotune-likelihood JSON in `reports/` + export.
+Not a retuner — informational for Ableton workflow.
 
 ---
 
@@ -194,7 +198,8 @@ Pitch contour, detected key, autotune-likelihood, retune notes. Demoted per your
 | `separate` on GPU | ml env | ✅ ~25–30s/track |
 | audio-separator models | `/tmp/audio-separator-models/` | ✅ after first run |
 | RAVE models (`timbre`) | `studio-shared/instruments/` | optional |
-| ComfyUI (`generate`) | `:8188` | optional |
+| ComfyUI (`generate`) | `/home/ranveer/app/ComfyUI-setup/ComfyUI` :8188 | ⏳ install found; export API fixture when running |
+| Music 3 | isolated `engine/.venv-music3` + ~63 GB weights | ⏳ wrapper; no download yet |
 
 ---
 
@@ -202,20 +207,22 @@ Pitch contour, detected key, autotune-likelihood, retune notes. Demoted per your
 
 **Agent / Cursor (immediate):**
 
-1. Per-stem pipeline on all 4: `sections --stem other`, `harvest`, `multisample`, `export-ableton`.
-2. Listen to stems; note which `other` parts want finer splits later.
+1. `--optimal` on remaining 3 tracks (We Trying / 9:45 / Chandigarh) if stems need Kim fine.
+2. When ComfyUI may run: export ACE-Step API fixture → wire `studio generate`.
+3. Music 3: `python scripts/setup_music3.py` then `--download` when you want a 30s GPU smoke.
+4. Place RAVE `.ts` models for `timbre` when ready.
 
 **Build status:**
 
 | Priority | Module | Status |
 |----------|--------|--------|
-| — | `analyze` key detection | ✅ done |
-| — | `sections` + `harvest` + `multisample` + `export` | ✅ done |
-| 1 | `separate` all 4 tracks | ✅ done |
-| 2 | Harvest/export all 4 (per-stem) | ⏳ next |
-| 3 | Expose new commands over HTTP/MCP | pending |
-| 4 | `separate --fine` | not built |
-| later | `studio vocals` | pending |
+| — | `analyze` / `sections` / `harvest` / `multisample` / `export` | ✅ |
+| — | `separate --optimal` (Demucs + Kim) | ✅ Saun Di |
+| — | HTTP/MCP + `vocals` / `identify` | ✅ |
+| 1 | Optimal separate on other 3 tracks | ⏳ next |
+| 2 | ACE-Step fixture + `studio generate` smoke | when ComfyUI up |
+| 2b | Music 3 30s offload smoke on 5070 | after ~63 GB download |
+| later | RAVE timbre models | pending |
 
 ---
 
@@ -240,6 +247,7 @@ uv run studio ingest "/path/to/song.mp3"
 # Optional
 uv run studio transcribe <source_id> --stem bass
 uv run studio pattern --bpm 140 --kick 1,5,9,13 --snare 5,13 --hihat 16th
+uv run studio generate "caption" --backend music3 --lyrics-file lyrics.txt --duration 30 --ingest
 ```
 
 ## Related docs

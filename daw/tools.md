@@ -11,7 +11,7 @@ The optional MCP bridge at `mcp/server.py` wraps them as tools on port 8100.
 | GET | `/sources` | List all ingested sources | `SourceInfo[]` |
 | GET | `/sources/{id}` | Get source details + assets | `SourceInfo` |
 | POST | `/ingest` | Upload + normalize audio (multipart) | `{ job_id, source_id }` |
-| POST | `/separate` | Split source into 4 stems (or `--fine` backing vox from `other`) | `{ job_id }` |
+| POST | `/separate` | 4 stems; body `optimal: true` = Demucs + Kim on `other`; or `fine` | `{ job_id }` |
 | POST | `/sections` | Structural segmentation | `{ job_id }` |
 | POST | `/harvest` | One-shots + tempo-locked loops | `{ job_id }` |
 | POST | `/multisample` | Repitch keyboard kit from a chop | `{ job_id }` |
@@ -23,7 +23,7 @@ The optional MCP bridge at `mcp/server.py` wraps them as tools on port 8100.
 | POST | `/transcribe` | Audio/stem → MIDI | `{ job_id }` |
 | POST | `/analyze` | Tempo + beat detection | `AnalysisResult` |
 | POST | `/pattern` | Build MIDI from PatternSpec | `{ path }` |
-| POST | `/generate` | ACE-Step loop (ComfyUI) | `{ job_id }` |
+| POST | `/generate` | ACE-Step (ComfyUI) or Music 3 (`backend: music3`) | `{ job_id }` |
 | POST | `/timbre` | RAVE timbre transfer | `{ job_id }` |
 | GET | `/jobs/{id}` | Poll job status | `JobRecord` |
 | GET | `/jobs` | List all jobs | `JobRecord[]` |

@@ -119,7 +119,7 @@ class PatternSpec(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Generate (ACE-Step via ComfyUI)
+# Generate (ACE-Step via ComfyUI, or MiniMax Music 3)
 # ---------------------------------------------------------------------------
 
 class GenerateRequest(BaseModel):
@@ -127,6 +127,9 @@ class GenerateRequest(BaseModel):
     duration: float = 8.0
     seed: int | None = None
     source_id: str | None = None
+    backend: str = "acestep"  # acestep | music3
+    lyrics: str = ""
+    ingest: bool = False
 
 
 # ---------------------------------------------------------------------------

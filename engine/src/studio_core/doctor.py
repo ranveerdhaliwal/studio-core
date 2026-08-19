@@ -41,6 +41,39 @@ class CheckResult:
     detail: str
 
 
+def _check_ytdlp() -> CheckResult:
+    from studio_core.binpath import resolve_bin
+
+    resolved = resolve_bin("yt-dlp")
+    try:
+        proc = subprocess.run(
+            [resolved, "--version"],
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if proc.returncode != 0:
+            tail = (proc.stderr or proc.stdout or "").strip()[:200]
+            return CheckResult(
+                name="yt-dlp available",
+                passed=False,
+                detail=f"{resolved} — {tail}",
+            )
+        version_line = (proc.stdout or proc.stderr or "").strip().splitlines()
+        detail = version_line[0] if version_line else resolved
+        if resolved != "yt-dlp" and not Path(resolved).is_absolute():
+            detail = f"{resolved} (PATH)"
+        elif Path(resolved).is_absolute():
+            detail = f"{resolved} — {detail}"
+        return CheckResult(name="yt-dlp available", passed=True, detail=detail)
+    except Exception as exc:  # noqa: BLE001
+        return CheckResult(
+            name="yt-dlp available",
+            passed=False,
+            detail=f"{resolved} — {exc}. Run: python scripts/install_yt_dlp.py",
+        )
+
+
 def _check_binary(name: str) -> CheckResult:
     path = shutil.which(name)
     if path:
@@ -314,6 +347,8 @@ def _check_torch_cuda() -> CheckResult:
 
 
 def _check_fixtures() -> CheckResult:
+    from studio_core.comfyui_paths import ace_step_blueprint_path, resolve_comfyui_root
+
     fixtures = Path(__file__).resolve().parents[2] / "fixtures"
     acestep = fixtures / "acestep_workflow.api.json"
     if acestep.is_file():
@@ -322,10 +357,29 @@ def _check_fixtures() -> CheckResult:
             passed=True,
             detail=str(acestep),
         )
+    root = resolve_comfyui_root()
+    blueprint = ace_step_blueprint_path()
+    hint = ""
+    if blueprint:
+        hint = f" — export API format from {blueprint.name} in ComfyUI"
+    elif root:
+        hint = f" — ComfyUI at {root}"
     return CheckResult(
         name="ACE-Step fixture",
         passed=False,
-        detail=f"missing {acestep} — capture from ComfyUI before Phase 4",
+        detail=f"missing {acestep}{hint}",
+    )
+
+
+def _check_music3() -> CheckResult:
+    """Optional: isolated Music 3 venv + weights, or SGLang HTTP."""
+    from studio_core.generate_music3 import music3_status
+
+    status = music3_status()
+    return CheckResult(
+        name="Music 3 (optional)",
+        passed=status.ready,
+        detail=status.detail,
     )
 
 
@@ -339,6 +393,7 @@ def run_doctor() -> list[CheckResult]:
         _check_uv(),
         _check_binary("ffmpeg"),
         _check_binary("ffprobe"),
+        _check_ytdlp(),
     ]
     checks.extend(_check_core_imports())
     checks.extend(_check_imports(ML_IMPORTS, "import"))
@@ -350,6 +405,7 @@ def run_doctor() -> list[CheckResult]:
             _check_shared_root(),
             _check_timbre_isolated(),
             _check_fixtures(),
+            _check_music3(),
         ]
     )
     return checks
