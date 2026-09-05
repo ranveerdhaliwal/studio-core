@@ -459,7 +459,7 @@ def identify_cmd(
 
 @app.command("serve")
 def serve_cmd(
-    host: str = typer.Option("0.0.0.0", "--host"),
+    host: str = typer.Option("127.0.0.1", "--host"),
     port: int = typer.Option(8000, "--port"),
     reload: bool = typer.Option(False, "--reload", help="Auto-reload on code changes"),
 ) -> None:

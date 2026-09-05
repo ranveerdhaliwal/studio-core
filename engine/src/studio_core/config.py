@@ -18,6 +18,7 @@ SHARED_SUBDIRS = (
     "exports",
     "reports",
     "manifests",
+    "jobs",
 )
 
 
@@ -42,7 +43,12 @@ class Settings(BaseSettings):
     )
     separator_model: str = Field(default="", validation_alias="SEPARATOR_MODEL")
     timbre_backend: str = Field(default="rave", validation_alias="TIMBRE_BACKEND")
-    api_host: str = Field(default="0.0.0.0", validation_alias="API_HOST")
+    job_history_limit: int = Field(
+        default=500,
+        gt=0,
+        validation_alias="JOB_HISTORY_LIMIT",
+    )
+    api_host: str = Field(default="127.0.0.1", validation_alias="API_HOST")
     api_port: int = Field(default=8000, validation_alias="API_PORT")
     log_level: str = Field(default="INFO", validation_alias="LOG_LEVEL")
     youtube_cookies_file: str = Field(default="", validation_alias="YOUTUBE_COOKIES_FILE")

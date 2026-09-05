@@ -2,7 +2,10 @@
 
 import hashlib
 import json
+import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 from studio_core.config import SHARED_SUBDIRS, Settings, get_settings
 from studio_core.logging import get_logger
@@ -28,7 +31,8 @@ def ensure_shared_layout(settings: Settings | None = None) -> list[Path]:
 
 def manifest_path(source_id: str, settings: Settings | None = None) -> Path:
     settings = settings or get_settings()
-    return settings.studio_shared_root / "manifests" / f"{source_id}.json"
+    validate_path_component(source_id, label="source ID")
+    return shared_path("manifests", f"{source_id}.json", settings)
 
 
 def load_manifest(source_id: str, settings: Settings | None = None) -> SourceManifest | None:
@@ -40,13 +44,27 @@ def load_manifest(source_id: str, settings: Settings | None = None) -> SourceMan
 
 
 def save_manifest(manifest: SourceManifest, settings: Settings | None = None) -> Path:
+    """Atomically persist a manifest so interruption cannot leave partial JSON."""
     settings = settings or get_settings()
     path = manifest_path(manifest.source_id, settings)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        manifest.model_dump_json(indent=2),
-        encoding="utf-8",
-    )
+    payload = manifest.model_dump_json(indent=2)
+    temp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+            delete=False,
+        ) as handle:
+            handle.write(payload)
+            temp_path = Path(handle.name)
+        temp_path.replace(path)
+    finally:
+        if temp_path is not None and temp_path.exists():
+            temp_path.unlink()
     logger.info("Saved manifest %s", path)
     return path
 
@@ -77,9 +95,13 @@ def add_asset(
     meta: dict | None = None,
     settings: Settings | None = None,
 ) -> SourceManifest:
-    """Append an asset record to the manifest and save."""
-    from datetime import datetime, timezone
-
+    """Add or replace an asset at the same kind/path, then save."""
+    path = Path(path)
+    manifest.assets = [
+        asset
+        for asset in manifest.assets
+        if not (asset.kind == kind and asset.path == path)
+    ]
     manifest.assets.append(
         AssetRecord(kind=kind, path=path, meta=meta or {})
     )
@@ -88,10 +110,51 @@ def add_asset(
     return manifest
 
 
+def remove_assets(
+    manifest: SourceManifest,
+    kind: AssetKind,
+    *,
+    settings: Settings | None = None,
+    **meta_match: Any,
+) -> SourceManifest:
+    """Remove only assets matching a kind and optional metadata scope."""
+    previous_count = len(manifest.assets)
+    manifest.assets = [
+        asset
+        for asset in manifest.assets
+        if not (
+            asset.kind == kind
+            and all(asset.meta.get(key) == value for key, value in meta_match.items())
+        )
+    ]
+    if len(manifest.assets) != previous_count:
+        manifest.updated_at = datetime.now(timezone.utc)
+        save_manifest(manifest, settings)
+    return manifest
+
+
+def validate_path_component(value: str, *, label: str = "name") -> str:
+    """Reject empty or path-like values intended to be one filename component."""
+    if (
+        not value
+        or value in {".", ".."}
+        or "/" in value
+        or "\\" in value
+        or any(ord(char) < 32 for char in value)
+    ):
+        raise ValueError(f"Invalid {label}: {value!r}")
+    return value
+
+
 def shared_path(subdir: str, filename: str, settings: Settings | None = None) -> Path:
     """Build a path inside the shared root, ensuring parent exists."""
     settings = settings or get_settings()
+    root = settings.studio_shared_root.resolve()
     p = settings.studio_shared_root / subdir / filename
+    try:
+        p.resolve().relative_to(root)
+    except ValueError as exc:
+        raise ValueError(f"Path escapes studio shared root: {subdir}/{filename}") from exc
     p.parent.mkdir(parents=True, exist_ok=True)
     return p
 

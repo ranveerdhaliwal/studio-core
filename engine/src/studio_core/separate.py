@@ -8,6 +8,7 @@ from studio_core.separation_runner import run_separator
 from studio_core.library import (
     add_asset,
     load_manifest,
+    remove_assets,
     resolve_asset_path,
 )
 from studio_core.logging import get_logger
@@ -34,7 +35,17 @@ def separate(
     if manifest is None:
         raise ValueError(f"No manifest for source '{source_id}' — run ingest first")
 
-    if not force and manifest.has_asset(AssetKind.STEM):
+    coarse_stems = [
+        asset
+        for asset in manifest.find_assets(AssetKind.STEM)
+        if asset.meta.get("pass") in {None, "coarse"}
+    ]
+    complete_coarse = {
+        asset.meta.get("stem")
+        for asset in coarse_stems
+        if resolve_asset_path(asset.path, settings).is_file()
+    } >= set(STEM_NAMES)
+    if not force and complete_coarse:
         logger.info("Stems already exist for %s — skipping (use --force to redo)", source_id)
         return manifest
 
@@ -55,7 +66,13 @@ def separate(
     logger.info("Separator returned: %s", output_files)
 
     if force:
-        manifest.assets = [a for a in manifest.assets if a.kind != AssetKind.STEM]
+        for pass_name in (None, "coarse"):
+            manifest = remove_assets(
+                manifest,
+                AssetKind.STEM,
+                settings=settings,
+                **{"pass": pass_name},
+            )
 
     # Map output files to stem names by filename heuristics
     for fpath_str in output_files:
@@ -70,7 +87,7 @@ def separate(
             manifest,
             AssetKind.STEM,
             fpath,
-            meta={"stem": stem_name, "model": model},
+            meta={"stem": stem_name, "model": model, "pass": "coarse"},
             settings=settings,
         )
 

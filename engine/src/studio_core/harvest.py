@@ -18,7 +18,7 @@ import numpy as np
 import soundfile as sf
 
 from studio_core.config import get_settings
-from studio_core.library import add_asset, load_manifest, resolve_audio
+from studio_core.library import add_asset, load_manifest, remove_assets, resolve_audio
 from studio_core.logging import get_logger
 from studio_core.models import AssetKind, SourceManifest
 
@@ -138,6 +138,13 @@ def harvest(
         if force and os_dir.is_dir():
             for f in os_dir.glob("*.wav"):
                 f.unlink()
+        if manifest is not None and force:
+            manifest = remove_assets(
+                manifest,
+                AssetKind.ONESHOT,
+                stem=label,
+                settings=settings,
+            )
         os_dir.mkdir(parents=True, exist_ok=True)
         shots = extract_oneshots(y, sr, max_shots=max_shots, max_len=oneshot_len)
         for i, (start, end, peak) in enumerate(shots):
@@ -160,6 +167,13 @@ def harvest(
         if force and loop_dir.is_dir():
             for f in loop_dir.glob("*.wav"):
                 f.unlink()
+        if manifest is not None and force:
+            manifest = remove_assets(
+                manifest,
+                AssetKind.LOOP,
+                stem=label,
+                settings=settings,
+            )
         loop_dir.mkdir(parents=True, exist_ok=True)
         bpm, loops = extract_loops(y, sr, bars=bars, max_loops=max_loops)
         for i, (start, end, rms) in enumerate(loops):

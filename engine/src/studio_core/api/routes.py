@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -12,7 +10,8 @@ from pydantic import BaseModel
 
 from studio_core import __version__
 from studio_core.config import get_settings
-from studio_core.library import load_manifest, shared_path
+from studio_core.jobs import JobStore
+from studio_core.library import load_manifest, shared_path, validate_path_component
 from studio_core.logging import get_logger
 from studio_core.models import (
     AnalysisResult,
@@ -30,32 +29,36 @@ from studio_core.models import (
 logger = get_logger("api")
 router = APIRouter()
 
-# In-memory job store
-_jobs: dict[str, JobRecord] = {}
+
+def _job_store() -> JobStore:
+    """Return a store for the current settings, without caching across tests."""
+    return JobStore(get_settings())
 
 
 def _make_job(command: str, args: dict[str, Any]) -> JobRecord:
-    job = JobRecord(
-        job_id=uuid.uuid4().hex[:12],
-        status=JobStatus.PENDING,
-        command=command,
-        args=args,
-    )
-    _jobs[job.job_id] = job
-    return job
+    return _job_store().create(command, args)
+
+
+def _start_job(job_id: str) -> None:
+    _job_store().transition(job_id, JobStatus.RUNNING)
 
 
 def _finish_job(job_id: str, result: dict | None = None, error: str | None = None) -> None:
-    job = _jobs.get(job_id)
-    if not job:
+    store = _job_store()
+    if store.get(job_id) is None:
         return
-    if error:
-        job.status = JobStatus.FAILED
-        job.error = error
+    if error is not None:
+        store.transition(job_id, JobStatus.FAILED, error=error)
     else:
-        job.status = JobStatus.COMPLETED
-        job.result = result
-    job.updated_at = datetime.now(timezone.utc)
+        store.transition(job_id, JobStatus.COMPLETED, result=result)
+
+
+def _validate_source_id(source_id: str) -> None:
+    """Translate invalid path components into a client-facing API error."""
+    try:
+        validate_path_component(source_id, label="source ID")
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail="Invalid source ID") from exc
 
 
 # ---------------------------------------------------------------------------
@@ -78,6 +81,7 @@ def health() -> HealthResponse:
 
 @router.get("/sources/{source_id}", response_model=SourceInfo)
 def get_source(source_id: str) -> SourceInfo:
+    _validate_source_id(source_id)
     manifest = load_manifest(source_id)
     if manifest is None:
         raise HTTPException(404, detail=f"Source '{source_id}' not found")
@@ -128,17 +132,19 @@ async def ingest_upload(
     from studio_core.library import source_id_from_path
 
     # Save upload to sources/
-    filename = file.filename or "upload.wav"
+    filename = Path(file.filename or "upload.wav").name
+    validate_path_component(filename, label="upload filename")
     upload_path = shared_path("sources", filename, settings)
-    content = await file.read()
-    upload_path.write_bytes(content)
+    with upload_path.open("wb") as destination:
+        while chunk := await file.read(1024 * 1024):
+            destination.write(chunk)
 
     sid = source_id_from_path(upload_path)
     job = _make_job("ingest", {"path": str(upload_path), "source_id": sid, "force": force})
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.ingest import ingest
             ingest(upload_path, force=force, source_id=sid)
             _finish_job(job.job_id, result={"source_id": sid})
@@ -175,7 +181,7 @@ def fetch_endpoint(
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.youtube.fetch import fetch_from_youtube
 
             result = fetch_from_youtube(
@@ -226,7 +232,7 @@ def separate_endpoint(
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             if req.optimal:
                 from studio_core.separate_pipeline import separate_optimal
                 manifest = separate_optimal(req.source_id, force=req.force)
@@ -270,7 +276,7 @@ def transcribe_endpoint(
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.transcribe import transcribe
             fp = Path(req.file_path) if req.file_path else None
             manifest = transcribe(req.source_id, stem=req.stem, file_path=fp, force=req.force)
@@ -316,7 +322,7 @@ def generate_endpoint(
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.generate import generate
             path = generate(req)
             _finish_job(job.job_id, result={"path": str(path)})
@@ -347,7 +353,7 @@ def timbre_endpoint(
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.timbre import timbre_transfer
             tr = TimbreRequest(
                 input_path=Path(req.input_path),
@@ -380,7 +386,7 @@ def sections_endpoint(req: SectionsRequest, background_tasks: BackgroundTasks) -
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.sections import sections
             _, secs = sections(
                 req.source_id, stem=req.stem, min_seconds=req.min_seconds, force=req.force,
@@ -413,7 +419,7 @@ def harvest_endpoint(req: HarvestRequest, background_tasks: BackgroundTasks) -> 
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.harvest import harvest
             _, clips = harvest(
                 req.source_id,
@@ -452,7 +458,7 @@ def multisample_endpoint(req: MultisampleRequest, background_tasks: BackgroundTa
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.multisample import multisample
             kit = multisample(
                 Path(req.from_path),
@@ -487,7 +493,7 @@ def export_endpoint(req: ExportRequest, background_tasks: BackgroundTasks) -> di
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.export import export_ableton
             result = export_ableton(req.source_id, with_analysis=req.with_analysis, force=req.force)
             _finish_job(job.job_id, result={
@@ -518,7 +524,7 @@ def vocals_endpoint(req: VocalsRequest, background_tasks: BackgroundTasks) -> di
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.vocals import analyze_vocals
             report = analyze_vocals(req.source_id, stem=req.stem, force=req.force)
             _finish_job(job.job_id, result=report.model_dump(mode="json"))
@@ -531,6 +537,7 @@ def vocals_endpoint(req: VocalsRequest, background_tasks: BackgroundTasks) -> di
 
 @router.get("/sources/{source_id}/vocals", response_model=VocalReport)
 def get_vocals_report(source_id: str) -> VocalReport:
+    _validate_source_id(source_id)
     settings = get_settings()
     path = settings.studio_shared_root / "reports" / f"{source_id}_vocals.json"
     if not path.is_file():
@@ -554,7 +561,7 @@ def identify_endpoint(req: IdentifyRequest, background_tasks: BackgroundTasks) -
 
     def _run() -> None:
         try:
-            job.status = JobStatus.RUNNING
+            _start_job(job.job_id)
             from studio_core.identify import identify
             report = identify(req.source_id, force=req.force)
             _finish_job(job.job_id, result=report.model_dump(mode="json"))
@@ -567,6 +574,7 @@ def identify_endpoint(req: IdentifyRequest, background_tasks: BackgroundTasks) -
 
 @router.get("/sources/{source_id}/identify", response_model=IdentifyReport)
 def get_identify_report(source_id: str) -> IdentifyReport:
+    _validate_source_id(source_id)
     settings = get_settings()
     path = settings.studio_shared_root / "reports" / f"{source_id}_identify.json"
     if not path.is_file():
@@ -581,7 +589,7 @@ def get_identify_report(source_id: str) -> IdentifyReport:
 
 @router.get("/jobs/{job_id}", response_model=JobRecord)
 def get_job(job_id: str) -> JobRecord:
-    job = _jobs.get(job_id)
+    job = _job_store().get(job_id)
     if not job:
         raise HTTPException(404, detail=f"Job '{job_id}' not found")
     return job
@@ -589,4 +597,4 @@ def get_job(job_id: str) -> JobRecord:
 
 @router.get("/jobs", response_model=list[JobRecord])
 def list_jobs() -> list[JobRecord]:
-    return list(_jobs.values())
+    return _job_store().list()

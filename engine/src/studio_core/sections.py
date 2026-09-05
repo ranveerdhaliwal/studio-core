@@ -18,7 +18,7 @@ import numpy as np
 import soundfile as sf
 
 from studio_core.config import get_settings
-from studio_core.library import add_asset, load_manifest, resolve_audio
+from studio_core.library import add_asset, load_manifest, remove_assets, resolve_audio
 from studio_core.logging import get_logger
 from studio_core.models import AssetKind, SourceManifest
 
@@ -200,7 +200,12 @@ def sections(
         lo = hi = 0.0
 
     if manifest is not None and force:
-        manifest.assets = [a for a in manifest.assets if a.kind != AssetKind.SECTION]
+        manifest = remove_assets(
+            manifest,
+            AssetKind.SECTION,
+            stem=label,
+            settings=settings,
+        )
 
     results: list[Section] = []
     for i, (start, end) in enumerate(zip(bounds[:-1], bounds[1:])):

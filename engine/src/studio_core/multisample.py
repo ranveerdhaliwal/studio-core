@@ -20,7 +20,7 @@ import numpy as np
 import soundfile as sf
 
 from studio_core.config import get_settings
-from studio_core.library import add_asset, get_or_create_manifest
+from studio_core.library import add_asset, get_or_create_manifest, validate_path_component
 from studio_core.logging import get_logger
 from studio_core.models import AssetKind
 
@@ -142,6 +142,7 @@ def multisample(
         low_midi, high_midi = high_midi, low_midi
 
     kit_name = name or f"kit_{from_path.stem}"
+    validate_path_component(kit_name, label="kit name")
     kit_dir = settings.studio_shared_root / "instruments" / kit_name
     if force and kit_dir.is_dir():
         for f in kit_dir.glob("*"):

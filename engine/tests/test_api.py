@@ -5,8 +5,9 @@ from fastapi.testclient import TestClient
 
 from studio_core.api.app import create_app
 from studio_core.config import get_settings
+from studio_core.jobs import JobStore
 from studio_core.library import ensure_shared_layout, save_manifest
-from studio_core.models import SourceManifest
+from studio_core.models import JobStatus, SourceManifest
 
 
 @pytest.fixture()
@@ -32,6 +33,20 @@ def test_list_sources_empty(client: TestClient):
 def test_get_source_not_found(client: TestClient):
     resp = client.get("/api/sources/nonexistent")
     assert resp.status_code == 404
+
+
+@pytest.mark.parametrize(
+    "endpoint",
+    [
+        "/api/sources/%2E%2E",
+        "/api/sources/%2E%2E/vocals",
+        "/api/sources/%2E%2E/identify",
+    ],
+)
+def test_invalid_encoded_source_id_returns_bad_request(client: TestClient, endpoint: str):
+    resp = client.get(endpoint)
+    assert resp.status_code == 400
+    assert resp.json() == {"detail": "Invalid source ID"}
 
 
 def test_list_sources_after_create(client: TestClient):
@@ -81,6 +96,42 @@ def test_job_not_found(client: TestClient):
     assert resp.status_code == 404
 
 
+def test_job_persists_across_app_instances(client: TestClient):
+    created = client.post("/api/sections", json={"source_id": "missing"})
+    job_id = created.json()["job_id"]
+
+    with TestClient(create_app()) as fresh_client:
+        response = fresh_client.get(f"/api/jobs/{job_id}")
+
+    assert response.status_code == 200
+    assert response.json()["job_id"] == job_id
+
+
+def test_failed_background_job_persists_error(client: TestClient):
+    created = client.post("/api/sections", json={"source_id": "missing"})
+    job_id = created.json()["job_id"]
+
+    with TestClient(create_app()) as fresh_client:
+        job = fresh_client.get(f"/api/jobs/{job_id}").json()
+
+    assert job["status"] == "failed"
+    assert job["error"]
+
+
+def test_empty_background_error_persists_failed_status(client: TestClient, monkeypatch):
+    def fail_with_empty_error(*args, **kwargs):
+        raise RuntimeError()
+
+    monkeypatch.setattr("studio_core.sections.sections", fail_with_empty_error)
+    created = client.post("/api/sections", json={"source_id": "missing"})
+    job_id = created.json()["job_id"]
+
+    job = client.get(f"/api/jobs/{job_id}").json()
+
+    assert job["status"] == "failed"
+    assert job["error"] == ""
+
+
 def test_vocals_report_not_found(client: TestClient):
     resp = client.get("/api/sources/nonexistent/vocals")
     assert resp.status_code == 404
@@ -107,3 +158,34 @@ def test_separate_optimal_job_enqueue(client: TestClient):
     resp = client.post("/api/separate", json={"source_id": "missing", "optimal": True})
     assert resp.status_code == 200
     assert "job_id" in resp.json()
+
+
+def test_app_creation_recovers_running_jobs(client: TestClient):
+    store = JobStore(get_settings())
+    job = store.create("interrupted")
+    store.transition(job.job_id, JobStatus.RUNNING)
+
+    create_app()
+
+    recovered = store.get(job.job_id)
+    assert recovered.status is JobStatus.FAILED
+    assert recovered.error == "Application restarted"
+
+
+def test_app_creation_prunes_terminal_history(client: TestClient, monkeypatch):
+    monkeypatch.setenv("JOB_HISTORY_LIMIT", "2")
+    get_settings.cache_clear()
+    store = JobStore(get_settings())
+    oldest = store.create("oldest")
+    active = store.create("active")
+    newest = store.create("newest")
+    store.transition(oldest.job_id, JobStatus.RUNNING)
+    store.transition(oldest.job_id, JobStatus.COMPLETED)
+    store.transition(newest.job_id, JobStatus.RUNNING)
+    store.transition(newest.job_id, JobStatus.FAILED, error="boom")
+
+    create_app()
+
+    assert store.get(oldest.job_id) is None
+    assert store.get(active.job_id).status is JobStatus.PENDING
+    assert store.get(newest.job_id).status is JobStatus.FAILED

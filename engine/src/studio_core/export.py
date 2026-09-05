@@ -16,7 +16,11 @@ from pathlib import Path
 
 from studio_core.analyze import analyze
 from studio_core.config import get_settings
-from studio_core.library import load_manifest, resolve_asset_path
+from studio_core.library import (
+    load_manifest,
+    resolve_asset_path,
+    validate_path_component,
+)
 from studio_core.logging import get_logger
 from studio_core.models import AssetKind
 
@@ -54,12 +58,14 @@ def export_ableton(
     if manifest is None:
         raise ValueError(f"No manifest for '{source_id}' — run ingest first")
 
+    validate_path_component(source_id, label="source ID")
     export_dir = settings.studio_shared_root / "exports" / source_id
     if force and export_dir.is_dir():
         shutil.rmtree(export_dir)
     export_dir.mkdir(parents=True, exist_ok=True)
 
     result = ExportResult(source_id=source_id, directory=export_dir)
+    claimed_destinations: dict[Path, Path] = {}
 
     for asset in manifest.assets:
         subdir = _KIND_DIRS.get(asset.kind)
@@ -70,15 +76,39 @@ def export_ableton(
             logger.warning("Skipping missing asset: %s", src)
             continue
         dest_dir = export_dir / subdir
+        if asset.kind in {AssetKind.SECTION, AssetKind.ONESHOT, AssetKind.LOOP}:
+            stem = str(asset.meta.get("stem") or "full")
+            validate_path_component(stem, label="stem label")
+            dest_dir /= stem
         dest_dir.mkdir(parents=True, exist_ok=True)
         # Stems: prefix with the stem name for clarity in Live's browser.
         if asset.kind == AssetKind.STEM and asset.meta.get("stem"):
-            dest = dest_dir / f"{asset.meta['stem']}{src.suffix}"
+            stem = str(asset.meta["stem"])
+            validate_path_component(stem, label="stem label")
+            pass_name = str(asset.meta.get("pass") or "coarse")
+            validate_path_component(pass_name, label="separation pass")
+            if pass_name != "coarse":
+                dest_dir /= pass_name
+                dest_dir.mkdir(parents=True, exist_ok=True)
+            dest = dest_dir / f"{stem}{src.suffix}"
         else:
             dest = dest_dir / src.name
         if src.is_dir():
-            shutil.copytree(src, dest_dir / src.name, dirs_exist_ok=True)
+            dest = dest_dir / src.name
+            previous_source = claimed_destinations.get(dest)
+            if previous_source is not None and previous_source != src:
+                raise ValueError(
+                    f"Two assets map to the same export destination: {dest}"
+                )
+            claimed_destinations[dest] = src
+            shutil.copytree(src, dest, dirs_exist_ok=True)
         else:
+            previous_source = claimed_destinations.get(dest)
+            if previous_source is not None and previous_source != src:
+                raise ValueError(
+                    f"Two assets map to the same export destination: {dest}"
+                )
+            claimed_destinations[dest] = src
             shutil.copy2(src, dest)
         result.copied[subdir] = result.copied.get(subdir, 0) + 1
 
