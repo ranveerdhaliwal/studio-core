@@ -19,6 +19,9 @@ engine/.bin/
 panel/node_modules/
 panel/dist/
 
+# Stray SQLite/session artifacts (e.g. mistaken :memory: path)
+engine/:memory:.ses
+
 # OS / IDE
 .DS_Store
 Thumbs.db

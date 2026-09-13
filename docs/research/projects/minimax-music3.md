@@ -1,17 +1,23 @@
 # MiniMax Music 3 (MiniMax-Music3)
 
-**Status:** `stubbed`  
+**Status:** `stubbed` (wrapper in; weights not downloaded)  
+**Last updated:** 2026-09-04  
 **Links:** [Hugging Face](https://huggingface.co/MiniMaxAI/MiniMax-Music3) · [blog](https://www.minimax.io/blog/minimax-music-3-0-next-generation-open-weights-production-ready-versatile-music-model) · [GitHub](https://github.com/MiniMax-AI/MiniMax-Music3) · [API](https://platform.minimax.io/docs/guides/music-generation)  
-**HF id:** `MiniMaxAI/MiniMax-Music3` (created 2026-08-07; weights ~63 GB)
+**HF id:** `MiniMaxAI/MiniMax-Music3` (created 2026-08-07; weights ~63 GB)  
+**Related:** [comfyui-minimax-music-production-toolkit.md](comfyui-minimax-music-production-toolkit.md) · [minimax-h3.md](minimax-h3.md) (video, not this model)
 
 **In-repo:** `engine/src/studio_core/music3/README.md` · `generate_music3.py` · `scripts/setup_music3.py`
 
 ## Why we care
 
-Same job as ACE-Step / ACE-Step Studio: **generate a complete mixed song**, then run our
-Deconstruct → Harvest → Play loop. Music 3 is open-weights (not API-only), claims up to
-**5 minutes**, and already lists **ComfyUI** + Diffusers + SGLang-Omni as runtimes — so it
-sits next to ACE-Step as another `studio generate` backend, not a replacement for stems/SFZ.
+Same job as ACE-Step: **generate a complete mixed song**, then run our
+Deconstruct → Harvest → Play loop. Music 3 is open-weights, claims up to
+**5 minutes**, and lists ComfyUI + Diffusers + SGLang-Omni as runtimes.
+
+It does **not** take a note or short clip as input. That job is harvest /
+`multisample` / `timbre` (RAVE) / Stable Audio one-shots — see the DAW
+sound-design note below. The jplenio ComfyUI toolkit polishes Music 3 *mixes*
+(FlashSR, mastering, covers); it does not turn this model into a sampler.
 
 ## What it is
 
@@ -72,6 +78,18 @@ Stable Audio tools (MIT).
 
 **Fit:** generate WAV → `studio ingest` (`--ingest`) → `--optimal` separate → harvest →
 MiniLab / Ableton.
+
+## DAW sound-design goal (2026-09-04)
+
+The user wants LLMs/models to **invent a sound they cannot find**, or **take a
+note/clip and change it**, then drop WAV/SFZ into Ableton.
+
+| Need | Music 3 open weights | Better path in this repo |
+|------|----------------------|--------------------------|
+| Unique one-shot / tone | Only as a side-effect of a full mix | Stable Audio (ComfyUI) → `multisample`; or harvest a generated song |
+| Morph this clip | **No** audio-in | `timbre` (RAVE models); ACE-Step cover later; Ableton Simpler |
+| Restyle a whole song | Cloud `music-cover` only (not local) | Harvest + Ableton, or ACE-Step cover sidecar |
+| Finished 3–5 min song | **Yes** — this is the model | `studio generate --backend music3` then our pipeline |
 
 ## What not to do
 
