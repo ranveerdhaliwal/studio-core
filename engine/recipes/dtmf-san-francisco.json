@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "name": "dtmf-san-francisco",
+  "base_dir": "..",
+  "review_name": "DtMF x San Francisco.mp3",
+  "duration": 88.6078231292517,
+  "speeds": {
+    "san_francisco": 1.04
+  },
+  "tracks": [
+    {
+      "name": "01_DtMF_drums",
+      "clips": [
+        {
+          "source": "studio-shared/remixes/dtmf-san-francisco/recipe-inputs/01_DtMF_drums.wav",
+          "anchors": [
+            [
+              0,
+              0
+            ],
+            [
+              88.6078231292517,
+              88.6078231292517
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02_DtMF_bass",
+      "clips": [
+        {
+          "source": "studio-shared/remixes/dtmf-san-francisco/recipe-inputs/02_DtMF_bass.wav",
+          "anchors": [
+            [
+              0,
+              0
+            ],
+            [
+              88.6078231292517,
+              88.6078231292517
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03_DtMF_music",
+      "clips": [
+        {
+          "source": "studio-shared/remixes/dtmf-san-francisco/recipe-inputs/03_DtMF_music.wav",
+          "anchors": [
+            [
+              0,
+              0
+            ],
+            [
+              88.6078231292517,
+              88.6078231292517
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04_DtMF_opening_and_hook",
+      "clips": [
+        {
+          "source": "studio-shared/remixes/dtmf-san-francisco/recipe-inputs/04_DtMF_opening_and_hook.wav",
+          "anchors": [
+            [
+              0,
+              0
+            ],
+            [
+              88.6078231292517,
+              88.6078231292517
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05_San_Francisco_natural_vocals",
+      "clips": [
+        {
+          "at": 17.31902494331066,
+          "anchors": [
+            [
+              22.45,
+              0.0
+            ],
+            [
+              30.95,
+              8.247991991733668
+            ],
+            [
+              39.95,
+              16.495983983467337
+            ],
+            [
+              48.95,
+              24.743975975201007
+            ],
+            [
+              59.4,
+              32.99196796693467
+            ]
+          ],
+          "speed": "san_francisco",
+          "preserve_entry_seconds": 0.45,
+          "source": "studio-shared/stems/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132/mel_roformer_full/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132_(vocals)_vocals_mel_band_roformer.wav",
+          "gain": 0.7387067915131705,
+          "filters": "highpass=f=65,equalizer=f=2800:t=q:w=0.7:g=1",
+          "fade_in": 0.45,
+          "fade_out": 1.1,
+          "entry_reference": {
+            "source": "studio-shared/remixes/dtmf-san-francisco/recipe-inputs/approved_first_syllable.wav",
+            "exact_seconds": 0.4,
+            "crossfade_seconds": 0.05
+          }
+        },
+        {
+          "at": 70.28878010408604,
+          "anchors": [
+            [
+              59.65,
+              0.0
+            ],
+            [
+              69.25,
+              8.247991991733668
+            ],
+            [
+              78.45,
+              16.495983983467337
+            ]
+          ],
+          "speed": "san_francisco",
+          "preserve_entry_seconds": 0,
+          "source": "studio-shared/stems/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132/mel_roformer_full/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132_(vocals)_vocals_mel_band_roformer.wav",
+          "gain": 0.4671344157290535,
+          "filters": "highpass=f=65,equalizer=f=2800:t=q:w=0.7:g=1",
+          "fade_in": 0.55,
+          "fade_out": 1.1
+        }
+      ]
+    },
+    {
+      "name": "06_San_Francisco_music",
+      "gain_db": 1.5,
+      "clips": [
+        {
+          "at": 17.31902494331066,
+          "anchors": [
+            [
+              22.45,
+              0.0
+            ],
+            [
+              30.95,
+              8.247991991733668
+            ],
+            [
+              39.95,
+              16.495983983467337
+            ],
+            [
+              48.95,
+              24.743975975201007
+            ],
+            [
+              59.4,
+              32.99196796693467
+            ]
+          ],
+          "speed": "san_francisco",
+          "preserve_entry_seconds": 0.45,
+          "source": "studio-shared/stems/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132/mel_roformer_full/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132_(other)_vocals_mel_band_roformer.wav",
+          "gain": 0.24605776781106908,
+          "filters": "highpass=f=200",
+          "fade_in": 2.4,
+          "fade_out": 1.5,
+          "preroll": {
+            "source_start": 20.595003048580306,
+            "seconds": 1.8
+          }
+        },
+        {
+          "at": 70.28878010408604,
+          "anchors": [
+            [
+              59.65,
+              0.0
+            ],
+            [
+              69.25,
+              8.247991991733668
+            ],
+            [
+              78.45,
+              16.495983983467337
+            ]
+          ],
+          "speed": "san_francisco",
+          "preserve_entry_seconds": 0,
+          "source": "studio-shared/stems/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132/mel_roformer_full/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132_(other)_vocals_mel_band_roformer.wav",
+          "gain": 0.2078592915272091,
+          "filters": "highpass=f=200",
+          "fade_in": 1.5,
+          "fade_out": 1.5,
+          "preroll": {
+            "source_start": 59.08,
+            "seconds": 0.5309644844678587
+          }
+        }
+      ]
+    },
+    {
+      "name": "07_San_Francisco_intro_highlights",
+      "gain_db": -2,
+      "clips": [
+        {
+          "source": "studio-shared/audio/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132.wav",
+          "at": 7.230710310642902,
+          "anchors": [
+            [
+              4.41,
+              0
+            ],
+            [
+              4.73,
+              0.32
+            ]
+          ],
+          "normalize_rms": 0.04,
+          "gain": 1,
+          "filters": "highpass=f=240",
+          "fade_in": 0.012,
+          "fade_out": 0.15
+        },
+        {
+          "source": "studio-shared/audio/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132.wav",
+          "at": 7.496192552876829,
+          "anchors": [
+            [
+              4.41,
+              0
+            ],
+            [
+              4.73,
+              0.32
+            ]
+          ],
+          "normalize_rms": 0.04,
+          "gain": 0.28,
+          "filters": "highpass=f=240",
+          "fade_in": 0.012,
+          "fade_out": 0.15
+        },
+        {
+          "source": "studio-shared/audio/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132.wav",
+          "at": 11.478426186385743,
+          "anchors": [
+            [
+              8.75,
+              0
+            ],
+            [
+              9.07,
+              0.32
+            ]
+          ],
+          "normalize_rms": 0.045,
+          "gain": 1,
+          "filters": "highpass=f=240",
+          "fade_in": 0.012,
+          "fade_out": 0.15
+        },
+        {
+          "source": "studio-shared/audio/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132.wav",
+          "at": 11.74390842861967,
+          "anchors": [
+            [
+              8.75,
+              0
+            ],
+            [
+              9.07,
+              0.32
+            ]
+          ],
+          "normalize_rms": 0.045,
+          "gain": 0.28,
+          "filters": "highpass=f=240",
+          "fade_in": 0.012,
+          "fade_out": 0.15
+        },
+        {
+          "source": "studio-shared/audio/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132.wav",
+          "at": 14.664213093192872,
+          "anchors": [
+            [
+              4.41,
+              0
+            ],
+            [
+              4.73,
+              0.32
+            ]
+          ],
+          "normalize_rms": 0.05,
+          "gain": 1,
+          "filters": "highpass=f=240",
+          "fade_in": 0.012,
+          "fade_out": 0.15
+        },
+        {
+          "source": "studio-shared/audio/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132.wav",
+          "at": 14.9296953354268,
+          "anchors": [
+            [
+              4.41,
+              0
+            ],
+            [
+              4.73,
+              0.32
+            ]
+          ],
+          "normalize_rms": 0.05,
+          "gain": 0.28,
+          "filters": "highpass=f=240",
+          "fade_in": 0.012,
+          "fade_out": 0.15
+        },
+        {
+          "source": "studio-shared/audio/Scott_Mckenzie_-_San_Francisco__Official_HD_Video___j-447NaiBJs__6d66b132.wav",
+          "at": 16.257106546596436,
+          "anchors": [
+            [
+              6.58,
+              0
+            ],
+            [
+              7.38,
+              0.8
+            ]
+          ],
+          "reverse": true,
+          "normalize_rms": 0.045,
+          "filters": "highpass=f=300,lowpass=f=6500",
+          "fade_in": 0.6,
+          "fade_out": 0.12
+        }
+      ]
+    }
+  ],
+  "source_urls": [
+    "https://www.youtube.com/watch?v=4X4uckVyk9o",
+    "https://www.youtube.com/watch?v=j-447NaiBJs"
+  ],
+  "notes": [
+    "Migrated from approved revision 09; compare render before replacing review.",
+    "The base timing anchors already include the first 3% speed increase. Shared speed 1.04 adds another 4% after the protected opening.",
+    "Prepared DtMF tracks are immutable inputs, independent of older builder scripts. To edit DtMF structure, replace these clips with edits from original stems.",
+    "Vocal model vocals_mel_band_roformer.ckpt SHA256 87201f4d31afb5bc79993230fc49446918425574db48c01c405e44f365c7559e."
+  ]
+}

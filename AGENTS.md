@@ -1,22 +1,46 @@
 # studio-core — agent context
 
 Orientation for an AI agent (Cursor) picking up this repo. **Read this first**, then
-`PLAN.md` for intent/priorities, `USER_GUIDE.md` for end-user workflows.
+`docs/STATUS.md` and `docs/REMIX_WORKFLOW.md` for current intent/workflows.
+`PLAN.md` preserves the older roadmap.
 
-**Last updated:** 2026-08-14
+**Last updated:** 2026-11-04
 
 ---
 
 ## What this is
 
-A **local-first toolkit that turns reference songs into playable material** so the user
-can jam on a MiniLab keyboard and produce their own tracks (any genre + remixes). It is
-**not a DAW** — Ableton is the arrangement/performance surface.
+A local-first toolkit for **manually remixing existing songs**, preparing stems and
+sampled instruments. The user does not want generated AI songs and does not need to
+buy a DAW or MIDI keyboard to continue. Windows LMMS keyboard recording was tested;
+Resolve is the current requested mixing surface (MCP import is not yet verified).
+
+**Read [docs/REMIX_WORKFLOW.md](docs/REMIX_WORKFLOW.md) before remix work.** It records
+our listening lessons, paths, current mix controls, quality limits and handoff steps.
+Use `engine/recipes/dtmf-san-francisco.json` for the current mix and the template beside
+it for future songs. Edit recipes rather than adding another one-off builder.
+
+For free sounds and keyboard kits, read `docs/SAMPLE_LIBRARY.md`. No paid sample
+subscriptions; prefer anonymous downloads. `engine/scripts/restore_free_samples.py`
+verifies/restores the recorded free selection by hash; `build_sample_library_review.py`
+rebuilds the local browser. Keep source/access evidence in the linked research ledger.
+The 25-note piano kit sounded okay to the user on 2026-11-04; MiniLab playing is pending.
+Git saves code/receipts, not the ignored audio folders: never describe a push as an audio backup.
+
+- Render/validate from `engine/`: `uv run studio remix validate recipes/<name>.json`,
+  then `uv run studio remix render recipes/<name>.json --publish`.
+- Keep only the latest listening mixes in repo-root `review/`, using stable filenames.
+  Publish after verification; retain older renders and the original source audio.
+- Keep shared vocal/music speed maps together. Longer musical fades can start before
+  a protected vocal entrance. Gain, timing, fades and source quality are separate controls.
+- Track source URLs/model hashes/results in the existing research ledger. Numerical
+  checks are not proof of musical quality or a substitute for user listening.
+- No full-song generation setup, hardware purchase or paid DAW is needed for this workflow.
 
 ```
-Deconstruct → Harvest → Play → Produce
-(analyze,      (sections,  (multisample   (export-ableton,
- separate)      harvest)    + timbre)      arrange in Live)
+Deconstruct → Arrange recipe → Review → Edit in DAW
+(stems)        (timing/levels)   (MP3)    (aligned WAVs)
+                 Optional: harvest → playable sample kit
 ```
 
 **The user runs commands via Cursor**, not manually in a terminal. Your job: run the CLI,
@@ -33,8 +57,10 @@ a custom stem splitter), idempotent + `--force`.
 ### Always
 
 1. **`cd engine`** before any `uv run studio …` command.
-2. Run shell with **`required_permissions: ["all"]`** — the sandbox hides `.venv` between
-   commands otherwise.
+2. On this WSL host, use the available shell permission mechanism when the sandbox
+   cannot launch commands/access `.venv`; this session uses `sandbox_permissions="require_escalated"`.
+   Do not pass unsupported legacy `required_permissions` arguments. Prefer the existing
+   `.venv/bin/studio` or `/home/ranveer/.local/bin/uv` when `uv` is absent from PATH.
 3. Use **`uv sync --extra ml --extra dev`** when ML commands (`separate`, `transcribe`) are
    needed (not just `uv sync`).
 4. Add **`--force`** to redo a step that already ran (idempotent skip otherwise).
@@ -94,6 +120,7 @@ All commands: `cd engine && uv run studio <command> …`
 
 | Command | Purpose | ML extra? |
 |---------|---------|-----------|
+| `remix validate/render <recipe> [--publish] [--force]` | Versioned editable mixes; stable review copy after verification | no |
 | `doctor` | Environment readiness | ml for import checks |
 | `download <url>` | YouTube → MP3 in `sources/` | no (needs yt-dlp) |
 | `fetch <url>` | YouTube → MP3 → ingest → separate → analyze → identify | **yes** for separate |
@@ -256,12 +283,12 @@ paths are relative to `engine/` cwd.
 
 ---
 
-## Analysis reference (real runs)
+## Historical analysis reference (verify against current source sections)
 
 | Track | BPM | Key | Notes |
 |-------|-----|-----|-------|
 | We Trying to Stay Alive | 99.4 | F major (0.40) | Reliable tempo |
-| Saun Di Jhadi | 99.4 | A major (0.28) | Likely **~140–150** in Ableton (half-time read) |
+| Saun Di Jhadi | 99.4 | A major (0.28) | Earlier tempo guesses conflicted; use measured backbeat anchors in the Saun remix ledger |
 | 9:45 Desi Mix | 99.4 | G minor (0.61) | DJ mix — tempo may drift |
 | Chandigarh | 87.6 | F major (0.52) | |
 
@@ -269,10 +296,14 @@ Re-run `analyze <id> --stem other` after separation for sharper key on hooks.
 
 ---
 
-## Current status
+## Pipeline status
+
+Current remix status and source inventory supersede the original four-track snapshot below:
+[docs/STATUS.md](docs/STATUS.md). Recipe rendering is verified locally; Resolve MCP import is not.
 
 | Area | Status |
 |------|--------|
+| Recipe remix renderer + review publication | ✅ migrated current DtMF/SF mix; 125 tests passed on 2026-11-04 |
 | Core pipeline (analyze, sections, harvest, multisample, export) | ✅ built + tested |
 | `separate --optimal` (Demucs + Kim Vocal 2) | ✅ Saun Di verified (~35–40s total) |
 | Stems ingested | **4/4** coarse; Saun Di has Kim fine pass |
@@ -287,7 +318,7 @@ Re-run `analyze <id> --stem other` after separation for sharper key on hooks.
 ```bash
 cd engine
 uv run ruff check src tests
-uv run pytest -q    # 65 tests
+uv run pytest -q    # use the current result, not a historical test count
 ```
 
 ---

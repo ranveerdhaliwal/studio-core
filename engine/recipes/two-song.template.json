@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "my-two-song-remix",
+  "base_dir": "..",
+  "review_name": "My two-song remix.mp3",
+  "duration": 30,
+  "speeds": {"guest_song": 1.0},
+  "tracks": [
+    {
+      "name": "01_backing",
+      "gain_db": -6,
+      "clips": [{"source": "studio-shared/REPLACE_WITH_INSTRUMENTAL.wav", "anchors": [[0, 0], [30, 30]], "fade_in": 0.02, "fade_out": 1}]
+    },
+    {
+      "name": "02_guest_vocals",
+      "gain_db": -3,
+      "clips": [{"source": "studio-shared/REPLACE_WITH_VOCALS.wav", "at": 8, "anchors": [[12, 0], [20, 8], [28, 16]], "speed": "guest_song", "preserve_entry_seconds": 0.25, "fade_in": 0.1, "fade_out": 0.6}]
+    },
+    {
+      "name": "03_intro_accent",
+      "gain_db": -12,
+      "clips": [{"source": "studio-shared/REPLACE_WITH_CHOP.wav", "at": 4, "anchors": [[0, 0], [0.25, 0.25]], "fade_in": 0.01, "fade_out": 0.08}]
+    }
+  ],
+  "notes": ["Replace all source paths, source ranges and placements after inspecting your songs. No audio is included in Git.", "Choose gains by comparing at similar loudness; these are conservative starting values, not mastering presets."],
+  "source_urls": []
+}

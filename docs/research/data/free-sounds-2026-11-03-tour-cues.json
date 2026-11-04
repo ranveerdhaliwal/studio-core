@@ -1,0 +1,164 @@
+[
+  {
+    "at": 0.0,
+    "provider": "sampleradar",
+    "name": "01_Alesis 20 (95BPM)",
+    "sha256": "b6c42ead8b32ec7bd952c53a0f902b1b9b21ec13c31d6317074390033a29b134"
+  },
+  {
+    "at": 3.5,
+    "provider": "sampleradar",
+    "name": "02_Mixed Machines 06 (120BPM)",
+    "sha256": "6cce69e583e5854c8f5648457525f53ee43b1c2e03353afde9b7bd82b029acda"
+  },
+  {
+    "at": 7.0,
+    "provider": "sampleradar",
+    "name": "03_Roland MC-09 08 (130BPM)",
+    "sha256": "3ab3682a74e5c2e9c299968ff6350aeae60199e60078a67529f39fb0e26995e8"
+  },
+  {
+    "at": 10.5,
+    "provider": "sampletopia",
+    "name": "01_dd6_kick_04",
+    "sha256": "bd576c328ec0cc4d5bbfc4cf3808ba5833b56f037491a451ac69fd3e2d7f9ef8"
+  },
+  {
+    "at": 12.199,
+    "provider": "sampletopia",
+    "name": "02_dd6_snare_10",
+    "sha256": "032d91237d13fe944c32a07e368df9523404299ef3df51c972210c062cba6b91"
+  },
+  {
+    "at": 13.759,
+    "provider": "sampletopia",
+    "name": "03_dd6_hh_15",
+    "sha256": "f95de41579647acd2395fee6f14178bb48592c7b9ea6a26389e7c34f88c6b311"
+  },
+  {
+    "at": 14.699,
+    "provider": "kb6",
+    "name": "A-LinnBD_1",
+    "sha256": "496ca9417324eb443352a205f152b21a2d728b1297346b7dce0a4fa2e8d461cd"
+  },
+  {
+    "at": 15.389,
+    "provider": "kb6",
+    "name": "A-LinnHH_1",
+    "sha256": "c278acfd51b48ed3dacdf87f05fda88e4b18dbab44bda65e8d42d5faa02f3d5f"
+  },
+  {
+    "at": 15.995,
+    "provider": "kb6",
+    "name": "A-LinnPerc1",
+    "sha256": "3e150787a97d3b2a7d26831d3bd5f94ff536a656888c8471812bfbdfd17310e4"
+  },
+  {
+    "at": 16.627,
+    "provider": "freepats",
+    "name": "G3_pp",
+    "sha256": "992bfd7569492aac16daa3f7630f15a01ef51d563abd0e4474efa61bfc9c6092"
+  },
+  {
+    "at": 18.633,
+    "provider": "freepats",
+    "name": "C5_ff",
+    "sha256": "0a044f118ad0cc94bb372a1a8f07733c81be1b80c518a92e95896ab997fd2763"
+  },
+  {
+    "at": 20.499,
+    "provider": "freepats",
+    "name": "C4_ff",
+    "sha256": "96484af3ee79b312532357019fb63e36545e4dc4b455df861bb8f2a2ea18ed31"
+  },
+  {
+    "at": 23.35,
+    "provider": "vsco",
+    "name": "LDFlute_expvib_A4_v1_1",
+    "sha256": "25f416f625f0acbf427c377f67bba01e68c514d4ea980557bc2884812f7c57f2"
+  },
+  {
+    "at": 26.85,
+    "provider": "vsco",
+    "name": "Marimba_hit_Outrigger_C2_loud_01",
+    "sha256": "bfad3b0e57d04c31e6079aba11fb0a6c5c84627fd4bc46e4e0923663586c460c"
+  },
+  {
+    "at": 30.35,
+    "provider": "vsco",
+    "name": "LLVln_ArcoVib_A3_f",
+    "sha256": "76934f3a85e4ba3b6518132c2fe6effa340c33fbb02f94e88c60b00073dc722f"
+  },
+  {
+    "at": 33.85,
+    "provider": "weresax",
+    "name": "a3_f_rr1_cnd",
+    "sha256": "b04f7b62ed658c92636b1ce930aaf5ab97d5ed30b497bae4807ab36e58bd99e3"
+  },
+  {
+    "at": 37.35,
+    "provider": "weresax",
+    "name": "a3_p_rr1_cnd",
+    "sha256": "acf50ea6ee806da0e58fe3c4c715d1dbf63467f7e48e1268ee8cff94bcf7949d"
+  },
+  {
+    "at": 40.85,
+    "provider": "weresax",
+    "name": "a3_f_rr2_cnd",
+    "sha256": "69566bf898d495d67567eae6c9ef9f59edbfecd16b5c4953c35ea91396b3fa24"
+  },
+  {
+    "at": 44.35,
+    "provider": "iowa",
+    "name": "Flute.nonvib.mf.B3B4",
+    "sha256": "8f6e07a5b3988960c333397cac94b13d9ee5fe782a5824aee7efabce96e5ece4"
+  },
+  {
+    "at": 47.85,
+    "provider": "iowa",
+    "name": "Flute.vib.mf.C5B5",
+    "sha256": "8eab8bebf49e1a23614097df78a08b6cc8990e8af32cd1c734349ddf6e2909e7"
+  },
+  {
+    "at": 51.35,
+    "provider": "iowa",
+    "name": "Flute.vib.ff.Db7",
+    "sha256": "d67bc1eb53bbfebd29fecd93f66ff53e60d5880874f7c2c329444db6774b4c3c"
+  },
+  {
+    "at": 54.498,
+    "provider": "philharmonia",
+    "name": "01_agogo-bells__phrase_mezzo-forte_rhythm",
+    "sha256": "63e6986c96efa418b4829a6804edd87f1869af562f99ab8cff00267468b34670"
+  },
+  {
+    "at": 57.998,
+    "provider": "philharmonia",
+    "name": "02_banana-shaker__phrase_mezzo-forte_rhythm",
+    "sha256": "710a31eed316a1643021a8eae85c730762a7311326e6cedbfd857124612ed28e"
+  },
+  {
+    "at": 61.498,
+    "provider": "philharmonia",
+    "name": "03_bass-drum__025_forte_bass-drum-mallet",
+    "sha256": "3e0c78059fc7fdff650d24ee969a00753634b791a67bc3eab3cb1c18d58cb553"
+  },
+  {
+    "at": 62.653,
+    "provider": "producer-space",
+    "name": "CW - Access Granted",
+    "sha256": "6cb7f3d32c6ce26121b98ad5f993820275647bb161efde48623b6fdc1051f2c7"
+  },
+  {
+    "at": 64.387,
+    "provider": "producer-space",
+    "name": "VPFX - Ah 1",
+    "sha256": "76c0dbc7471ef079b20873edb03db3c64738689c0988cde14c4f8e114cc55f06"
+  },
+  {
+    "at": 65.086,
+    "provider": "producer-space",
+    "name": "VPFX - Ah 2",
+    "sha256": "d7c04837fe205c8783241c153ba39d984b557d42b3f6369b2447ee794966f52a"
+  }
+]

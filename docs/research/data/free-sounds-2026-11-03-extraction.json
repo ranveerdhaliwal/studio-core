@@ -1,0 +1,285 @@
+[
+  {
+    "archive": "sampleradar/hardware-drums.zip",
+    "member": "Drum Hardware/Beats/Alesis H16-B/Alesis 20 (95BPM).wav",
+    "path": "sampleradar/selected/01_Alesis 20 (95BPM).wav",
+    "bytes": 1335622,
+    "sha256": "b6c42ead8b32ec7bd952c53a0f902b1b9b21ec13c31d6317074390033a29b134"
+  },
+  {
+    "archive": "sampleradar/hardware-drums.zip",
+    "member": "Drum Hardware/Beats/Misc Machines/Mixed Machines 06 (120BPM).wav",
+    "path": "sampleradar/selected/02_Mixed Machines 06 (120BPM).wav",
+    "bytes": 1058218,
+    "sha256": "6cce69e583e5854c8f5648457525f53ee43b1c2e03353afde9b7bd82b029acda"
+  },
+  {
+    "archive": "sampleradar/hardware-drums.zip",
+    "member": "Drum Hardware/Beats/Misc Machines/Roland MC-09 08 (130BPM).wav",
+    "path": "sampleradar/selected/03_Roland MC-09 08 (130BPM).wav",
+    "bytes": 972376,
+    "sha256": "3ab3682a74e5c2e9c299968ff6350aeae60199e60078a67529f39fb0e26995e8"
+  },
+  {
+    "archive": "sampleradar/hardware-drums.zip",
+    "member": "Drum Hardware/Hits/Roland TR-8/Tr-8 Kick 01.wav",
+    "path": "sampleradar/selected/04_Tr-8 Kick 01.wav",
+    "bytes": 246268,
+    "sha256": "292ae0e5a2ded0f2c833bb0fde76de12a4b5d2f2dd1fa078847fb5e8f639bca0"
+  },
+  {
+    "archive": "sampleradar/hardware-drums.zip",
+    "member": "Drum Hardware/Hits/Roland TR-8/Tr-8 Snare 01.wav",
+    "path": "sampleradar/selected/05_Tr-8 Snare 01.wav",
+    "bytes": 84562,
+    "sha256": "85656688da4dc34dc1b775884b3c0b8be02dcd58dd7bba270fc2540737942a11"
+  },
+  {
+    "archive": "sampleradar/hardware-drums.zip",
+    "member": "Drum Hardware/Hits/Roland TR-8/Tr-8 Open Hat 03.wav",
+    "path": "sampleradar/selected/06_Tr-8 Open Hat 03.wav",
+    "bytes": 185716,
+    "sha256": "104091a7fd05722ea8783e364e1b539eec8cd0810b2c7076f6efdfdb40e6f331"
+  },
+  {
+    "archive": "philharmonia/percussion.zip",
+    "member": "Percussion/agogo bells/agogo-bells__phrase_mezzo-forte_rhythm.mp3",
+    "path": "philharmonia/selected/01_agogo-bells__phrase_mezzo-forte_rhythm.mp3",
+    "bytes": 57069,
+    "sha256": "63e6986c96efa418b4829a6804edd87f1869af562f99ab8cff00267468b34670"
+  },
+  {
+    "archive": "philharmonia/percussion.zip",
+    "member": "Percussion/banana shaker/banana-shaker__phrase_mezzo-forte_rhythm.mp3",
+    "path": "philharmonia/selected/02_banana-shaker__phrase_mezzo-forte_rhythm.mp3",
+    "bytes": 41606,
+    "sha256": "710a31eed316a1643021a8eae85c730762a7311326e6cedbfd857124612ed28e"
+  },
+  {
+    "archive": "philharmonia/percussion.zip",
+    "member": "Percussion/bass drum/bass-drum__025_forte_bass-drum-mallet.mp3",
+    "path": "philharmonia/selected/03_bass-drum__025_forte_bass-drum-mallet.mp3",
+    "bytes": 8168,
+    "sha256": "3e0c78059fc7fdff650d24ee969a00753634b791a67bc3eab3cb1c18d58cb553"
+  },
+  {
+    "archive": "philharmonia/percussion.zip",
+    "member": "Percussion/tambourine/tambourine__025_forte_hand.mp3",
+    "path": "philharmonia/selected/04_tambourine__025_forte_hand.mp3",
+    "bytes": 5869,
+    "sha256": "6282ac539fc4b167c20f02453b1a732ff18f5d235b3b0956f8caf7790c3c610b"
+  },
+  {
+    "archive": "philharmonia/percussion.zip",
+    "member": "Percussion/triangle/triangle__long_decrescendo_roll.mp3",
+    "path": "philharmonia/selected/05_triangle__long_decrescendo_roll.mp3",
+    "bytes": 7541,
+    "sha256": "1abf3035d81dd4aaa5134ac9c59a5bff716da6e21519a1303fb3a227ab3ecf6a"
+  },
+  {
+    "archive": "philharmonia/percussion.zip",
+    "member": "Percussion/agogo bells/agogo-bells__025_mezzo-forte_struck-singly.mp3",
+    "path": "philharmonia/selected/06_agogo-bells__025_mezzo-forte_struck-singly.mp3",
+    "bytes": 8795,
+    "sha256": "b1f68f94755252bffdd626525764b9eb8594a440bda1d8013ac68f9c1c681e37"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/G5_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/G5_pp.wav",
+    "bytes": 209108,
+    "sha256": "7f9958a92b4e03ea0705b75507038496d663f19bc97e826761ee93324359c8aa"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/G3_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/G3_pp.wav",
+    "bytes": 398420,
+    "sha256": "992bfd7569492aac16daa3f7630f15a01ef51d563abd0e4474efa61bfc9c6092"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C3_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C3_ff.wav",
+    "bytes": 694316,
+    "sha256": "4547cd7df1a54786269a2ebf8a9e7f4957d468c13f4889a29b3385776776dc1b"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C4_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C4_pp.wav",
+    "bytes": 469586,
+    "sha256": "0cbfc0015970f80c9d9c1286449d8a8f1238a8493aaf238203fb376ebae874af"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C3_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C3_pp.wav",
+    "bytes": 400172,
+    "sha256": "4a258f5e8df6723e1cb59e85cca225cfb4d7705a60ba206fb3ca447a8799a4a2"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C5_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C5_pp.wav",
+    "bytes": 370046,
+    "sha256": "f5f9b526f739a6e709b63fec78934fe4e823c2c41afd202d9bde45e8d11d92d1"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/G3_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/G3_ff.wav",
+    "bytes": 726656,
+    "sha256": "818875125a9a45ea441aba8c609a95c131843b74d4866d0bdab0fb60b07866b2"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/G4_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/G4_ff.wav",
+    "bytes": 465446,
+    "sha256": "f541764b24026b077db38b57f0a92a0f04c3a99af854437497a4b83d79578b22"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C5_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C5_ff.wav",
+    "bytes": 361538,
+    "sha256": "0a044f118ad0cc94bb372a1a8f07733c81be1b80c518a92e95896ab997fd2763"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C6_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C6_ff.wav",
+    "bytes": 209168,
+    "sha256": "749a82f83576a0804eb4d8cc8183f8bfc67103c6cd962b03d7793b121f69a1d3"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C4_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C4_ff.wav",
+    "bytes": 622004,
+    "sha256": "96484af3ee79b312532357019fb63e36545e4dc4b455df861bb8f2a2ea18ed31"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C6_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C6_pp.wav",
+    "bytes": 210008,
+    "sha256": "07d355fd6a4f741b2ce65cc6c7486961993918546714e0b19924a826fa024eff"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C7_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C7_pp.wav",
+    "bytes": 154760,
+    "sha256": "b2f87c6833c20244dc277c2dd83d26f3dcbb4e39ee73114202fdf28a3585eac1"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/G6_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/G6_ff.wav",
+    "bytes": 164666,
+    "sha256": "bbeb8f2d2eb65358d924b1bf24fe802fd28ad405489ac071585be57de903118f"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/G5_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/G5_ff.wav",
+    "bytes": 221606,
+    "sha256": "8b4014d8d49117c62dbab1cb549cc565b2978ecc153b77126b10ed8dcbaa3874"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/G4_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/G4_pp.wav",
+    "bytes": 378950,
+    "sha256": "13e14c8b64e5055ca5f7b0d452a68eb22014f195e93198f8a5cdc0a9b2eb4041"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/G6_pp.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/G6_pp.wav",
+    "bytes": 133898,
+    "sha256": "3af371917ae0f2f626175f69e78756ab330f6113113b12be9e849a197b78f5a5"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/samples/C7_ff.wav",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/samples/C7_ff.wav",
+    "bytes": 168164,
+    "sha256": "5d23113ca46034344c3df7f70a9796c2c8be3a8aa1c4db269841d39c1b0f006a"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/readme.txt",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/readme.txt",
+    "bytes": 594,
+    "sha256": "957aa4a7b3f4f01d5f9e085f629234d89a1606db4e6e069b3640c65834b05ee3"
+  },
+  {
+    "archive": "freepats/xylophone-20200706.tar.xz",
+    "member": "Xylophone-MediumMallets-SFZ-20200706/Xylophone-MediumMallets-20200706.sfz",
+    "path": "freepats/Xylophone-MediumMallets-SFZ-20200706/Xylophone-MediumMallets-20200706.sfz",
+    "bytes": 1584,
+    "sha256": "de08b8a74696f7ae8433c2f3bec210bb1eb5fdd51dc1fc4597bed5da59f081ae"
+  },
+  {
+    "archive": "kb6/[KB6]_Linn_AdrenaLinn1.rar",
+    "member": "[KB6]_Linn_AdrenaLinn1\\A-LinnBD_1.wav",
+    "path": "kb6/selected/A-LinnBD_1.wav",
+    "bytes": 25466,
+    "sha256": "496ca9417324eb443352a205f152b21a2d728b1297346b7dce0a4fa2e8d461cd",
+    "extractor": "7-Zip 19.00 Windows"
+  },
+  {
+    "archive": "kb6/[KB6]_Linn_AdrenaLinn1.rar",
+    "member": "[KB6]_Linn_AdrenaLinn1\\A-LinnHH_1.wav",
+    "path": "kb6/selected/A-LinnHH_1.wav",
+    "bytes": 14062,
+    "sha256": "c278acfd51b48ed3dacdf87f05fda88e4b18dbab44bda65e8d42d5faa02f3d5f",
+    "extractor": "7-Zip 19.00 Windows"
+  },
+  {
+    "archive": "kb6/[KB6]_Linn_AdrenaLinn1.rar",
+    "member": "[KB6]_Linn_AdrenaLinn1\\A-LinnPerc1.wav",
+    "path": "kb6/selected/A-LinnPerc1.wav",
+    "bytes": 17670,
+    "sha256": "3e150787a97d3b2a7d26831d3bd5f94ff536a656888c8471812bfbdfd17310e4",
+    "extractor": "7-Zip 19.00 Windows"
+  },
+  {
+    "archive": "sampletopia/dope-drums-6.zip",
+    "member": "Dope Drums Vol 6/Kicks/dd6_kick_04.wav",
+    "path": "sampletopia/selected/01_dd6_kick_04.wav",
+    "bytes": 345338,
+    "sha256": "bd576c328ec0cc4d5bbfc4cf3808ba5833b56f037491a451ac69fd3e2d7f9ef8"
+  },
+  {
+    "archive": "sampletopia/dope-drums-6.zip",
+    "member": "Dope Drums Vol 6/Snares and claps /dd6_snare_10.wav",
+    "path": "sampletopia/selected/02_dd6_snare_10.wav",
+    "bytes": 305444,
+    "sha256": "032d91237d13fe944c32a07e368df9523404299ef3df51c972210c062cba6b91"
+  },
+  {
+    "archive": "sampletopia/dope-drums-6.zip",
+    "member": "Dope Drums Vol 6/HiHats/dd6_hh_15.wav",
+    "path": "sampletopia/selected/03_dd6_hh_15.wav",
+    "bytes": 126578,
+    "sha256": "f95de41579647acd2395fee6f14178bb48592c7b9ea6a26389e7c34f88c6b311"
+  },
+  {
+    "archive": "sampletopia/dope-drums-6.zip",
+    "member": "Dope Drums Vol 6/Percussion/dd6_chimes_02.wav",
+    "path": "sampletopia/selected/04_dd6_chimes_02.wav",
+    "bytes": 2663468,
+    "sha256": "35b837d29c2c0aae94b51074e736ccf275efb7c60501a74ee95e9293b61cd11b"
+  },
+  {
+    "archive": "sampletopia/dope-drums-6.zip",
+    "member": "Dope Drums Vol 6/Samples/dd6_hit_19.wav",
+    "path": "sampletopia/selected/05_dd6_hit_19.wav",
+    "bytes": 169904,
+    "sha256": "4b8bd45be4fd51e28a1388b1f73d0e68a5490120a8ef50e681c7ba5a5e267d5b"
+  }
+]

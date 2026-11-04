@@ -1,10 +1,20 @@
 # studio-core — how to use it
 
-Turn any song into **playable material**: chop it into pieces, harvest hits and loops, build
-kits for your MiniLab, then drag everything into Ableton. **Last updated:** 2026-08-14.
+Use existing songs to make your own remixes, or turn short samples into playable
+instruments. **Last updated:** 2026-11-04.
 
-You will mostly drive this **from Cursor** ("separate Saun Di Jhadi", "harvest the hook",
-"export for Ableton"). This doc is the reference for you and for the agent.
+Ask the agent for changes in ordinary language; you do not need to run commands.
+Listen to the latest finished drafts in **[review/](review/)** at the repo root.
+
+The current mixing workflow is documented in **[docs/REMIX_WORKFLOW.md](docs/REMIX_WORKFLOW.md)**.
+It covers editing a reusable recipe, keeping words in place while changing speed/fades,
+getting cleaner vocals, adding sampled accents, and importing aligned WAVs into Resolve.
+Windows LMMS keyboard playing/recording was tested. Buying a keyboard or Ableton is optional.
+
+For the current song, the agent edits `engine/recipes/dtmf-san-francisco.json` and runs
+`studio remix render ... --publish`; the same review filename is updated only after checks pass.
+Examples: “backing up 1dB,” “another 3% faster,” “longer musical fade without moving the first
+words,” or “add a quiet sample before the drop.” Existing source/harvest commands remain below.
 
 ---
 
@@ -209,22 +219,28 @@ uv run studio export-ableton "$ID" --force
 
 Listen to `stems/…/fine_other/*_(Vocals)_Kim_Vocal_2.wav` for the repeating hook vox.
 
-Then in Ableton: add `engine/studio-shared` to **Places**, open the export folder, set
-tempo to **~140–150** (analyzer reads ~99 — trap half-time; trust your ears).
+For manual arranging, use the measured beat grid for the actual section. Earlier notes
+guessed 140–150 BPM for Saun; the subsequent remix used measured backbeat alignment.
+Do not treat an earlier analyzer value or a genre-based guess as a verified tempo.
 
 ---
 
 ## Playing on the MiniLab
 
-1. **Fastest:** drag a one-shot or section into **Simpler** on a MIDI track → play keys.
-2. **Tuned kit:** use files from `multisample` in **Sampler** or load the `.sfz`.
-3. **Neural** (optional): RAVE/DDSP — see `daw/README.md`.
+The piano test's 25 keys are already assigned in its SFZ map. Load it in an
+SFZ-compatible plugin on a MIDI track, select the controller input and arm/monitor.
+Alternatively, load the single tuned WAV in Simpler and calibrate its tuning once.
+Use WAVs for playing; MP3s are audition copies. MiniLab hardware testing is pending;
+the user said the test notes sound okay on 2026-11-04.
+
+See [Free sounds and keyboard kits](docs/SAMPLE_LIBRARY.md) for mapping, the source
+directory, local browser and verify/restore commands. No paid sample subscriptions.
 
 ---
 
 ## Good to know
 
-- **Saun Di Jhadi BPM:** reads ~99 but feels ~140–150 — double-time in Ableton.
+- **Tempo:** confirm recurring drum attacks in the actual source; earlier Saun tempo guesses conflicted.
 - **Key confidence** is low on full mixes; use `--stem other` or `--stem vocals` after
   separation for better reads.
 - **Doctor 16/20** is normal. Optional fails: ComfyUI, RAVE, ACE-Step fixture, Music 3.

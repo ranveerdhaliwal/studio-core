@@ -1,14 +1,29 @@
 # studio-core
 
-Local-first, AI-assisted music studio toolkit. Produces materials (stems, loops, MIDI, timbre transfers) for drag-and-drop into your DAW.
+Local-first toolkit for manually remixing songs and preparing playable samples. Extract stems, arrange a reusable mix recipe, audition the latest MP3, and edit aligned WAV tracks in your DAW.
 
-**Not a DAW** — Ableton (or your DAW of choice) is the arrangement layer.
+Mix recipes render editable drafts; live playing and hands-on arrangement happen in a DAW. Resolve is the current mixing target; Windows LMMS keyboard playing was tested.
+
+## Listen to the latest mixes
+
+Open [review/](review/) at the repo root. It contains the latest listening MP3 for each current remix and requested sound demos, with stable names. When delivering a revised mix, replace its copy here so this remains the single folder to check. Keep stems, project files, earlier versions and short pipeline experiments in `engine/studio-shared/`.
+
+Current copies: **Tujhe Dekha Toh x 500 Miles** (voice enters at 0:37, accelerated to the piano), **DtMF x San Francisco** (fixed first vocal entrance, faster San Francisco, longer backing fade, quieter intro accents) and **Saun Di Jhadi x 2Pac** (beat-aligned version). Earlier A/B mixes are preserved under the remix package. These are listening drafts for review. The folder's audio is local and ignored by Git.
+
+## Repeatable remix changes
+
+Edit `engine/recipes/dtmf-san-francisco.json` for the current mix, or copy `two-song.template.json` for another pair. Shared speed, independent levels, fades, pickups and sampled accents replace the chain of one-off scripts. See [the remix workflow](docs/REMIX_WORKFLOW.md).
+
+From `engine/`: `uv run studio remix validate recipes/dtmf-san-francisco.json`, then `uv run studio remix render recipes/dtmf-san-francisco.json --publish`. The agent runs these commands for you. Renders are versioned; only verified output updates `review/`.
 
 ## Docs
 
+- **[Free sounds and keyboard kits](docs/SAMPLE_LIBRARY.md)** — sources, restore commands, browsing and MiniLab mapping; no sample subscriptions.
+
 - **[AGENTS.md](AGENTS.md)** — **start here in Cursor**: full command reference, source IDs, agent playbook, pipeline copy-paste.
 - **[USER_GUIDE.md](USER_GUIDE.md)** — how to use it + what to ask Cursor.
-- **[PLAN.md](PLAN.md)** — goals, gaps, build order, per-track status.
+- **[docs/STATUS.md](docs/STATUS.md)** — what works, what we tried, what is still missing (start here for status).
+- **[PLAN.md](PLAN.md)** — original goals and build order. Older than the status doc on Ableton vs LMMS.
 
 **Typical use:** ask Cursor to run `studio` commands (separate, harvest, export) — you don't need to type them manually. All commands run from `engine/` with `uv run studio …`.
 

@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "name": "tujhe-dekha-toh-500-miles",
+  "base_dir": "..",
+  "review_name": "Tujhe Dekha Toh x 500 Miles.mp3",
+  "duration": 285.00172335600905,
+  "speeds": {
+    "voice": 1.0
+  },
+  "tracks": [
+    {
+      "name": "01_Tujhe_Dekha_Toh_instrumental",
+      "gain_db": -9,
+      "clips": [
+        {
+          "source": "studio-shared/audio/Tujhe_Dekha_Toh__Piano_Instrumental___005od2S9Lj4__6a0c2783.wav",
+          "anchors": [
+            [
+              0,
+              0
+            ],
+            [
+              285.00172335600905,
+              285.00172335600905
+            ]
+          ],
+          "fade_in": 0.01,
+          "fade_out": 1.5
+        }
+      ]
+    },
+    {
+      "name": "02_500_Miles_vocals",
+      "gain_db": 0,
+      "clips": [
+        {
+          "source": "studio-shared/stems/500_Miles__2004_Remaster___UJmbn1sQw2A__62c00108/mel_roformer_full/500_Miles__2004_Remaster___UJmbn1sQw2A__62c00108_(vocals)_vocals_mel_band_roformer.wav",
+          "at": 37.0,
+          "anchors": [
+            [
+              19.88,
+              0.0
+            ],
+            [
+              29.976961451247167,
+              9.706938775510203
+            ],
+            [
+              40.15891156462585,
+              19.610249433106574
+            ],
+            [
+              50.39891156462585,
+              29.61804988662132
+            ],
+            [
+              60.53442176870748,
+              39.60263038548753
+            ],
+            [
+              70.73959183673469,
+              49.52916099773243
+            ],
+            [
+              80.99120181405895,
+              59.3395918367347
+            ],
+            [
+              90.91773242630386,
+              69.26612244897959
+            ],
+            [
+              101.1461224489796,
+              79.3784126984127
+            ],
+            [
+              111.24680272108843,
+              88.9566439909297
+            ],
+            [
+              121.2778231292517,
+              98.8483446712018
+            ],
+            [
+              131.6107029478458,
+              108.96063492063493
+            ],
+            [
+              141.90875283446712,
+              118.7710657596372
+            ],
+            [
+              151.91655328798186,
+              128.74403628117915
+            ],
+            [
+              162.06367346938777,
+              138.67056689342402
+            ],
+            [
+              163.25,
+              139.8349244142101
+            ]
+          ],
+          "speed": "voice",
+          "filters": "highpass=f=65",
+          "fade_in": 0.01,
+          "fade_out": 0.85
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Full original piano timing preserved. First vocal onset cropped from source 19.88s and placed at 37.0s.",
+    "Voice-only Mel-Band Roformer extraction; no instrumental content from 500 Miles intentionally mixed in.",
+    "Sixteen-beat anchors align voice pace to the piano, preserving pitch. Approximate acceleration recorded in timing-analysis.json.",
+    "Numerical tempo and key estimates are not proof of musical compatibility. No pitch transposition applied."
+  ],
+  "source_urls": [
+    "https://www.youtube.com/watch?v=005od2S9Lj4",
+    "https://www.youtube.com/watch?v=UJmbn1sQw2A"
+  ]
+}

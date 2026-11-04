@@ -7,12 +7,15 @@ import typer
 
 from studio_core.doctor import format_report, run_doctor
 from studio_core.logging import setup_logging
+from studio_core.remix.cli import app as remix_app
 
 app = typer.Typer(
     name="studio",
     help="studio-core — local-first music studio toolkit",
     no_args_is_help=True,
 )
+
+app.add_typer(remix_app, name="remix")
 
 
 @app.callback()

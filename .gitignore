@@ -26,3 +26,6 @@ engine/:memory:.ses
 .DS_Store
 Thumbs.db
 *.swp
+
+# Latest listening mixes (local audio, like studio-shared)
+/review/

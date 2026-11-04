@@ -1,0 +1,25 @@
+# Manual remix workflow reference ledger
+
+**Status:** `reviewed`\
+**Date received for this review:** 2026-10-10\
+**Decision:** Prove manual sampling and computer-keyboard performance with existing audio before buying hardware or a paid DAW. Full-song generation is deferred outside the user's stated goal.
+
+The [repo review](../../reviews/manual-remix-workflow.md) separates code/data checks from the remaining musical and interactive checks. No source in this ledger authorizes installation, model downloads, execution of external code, or publication.
+
+| Exact source identity | Intended use | Verification status | Local test status and result | Current decision or next action |
+| --- | --- | --- | --- | --- |
+| `/home/ranveer/app/music-app` at `23040a2cd752154afd6f4cce3678f29c56d5fa10`, including existing uncommitted documentation; user-provided AGENTS.md instructions | Assess the workflow and actual progress | `reviewed` | `tested`: 101 engine tests pass; Ruff passes; doctor 20/23 with core separation dependencies passing | Reuse engine; prove manual selection and playback |
+| `/mnt/c/Users/ranve/Music/southern-nights-remix/southern-nights-remix.mmp`; SHA256 `30fc99f08727536c61df7a51df82b27c2b5b9582f88b23298195cf957bb426c3` | Existing cross-song editable arrangement | `reviewed` | `tested`: XML parses, all six referenced samples exist; four audio tracks, no instrument tracks or note events. Subsequently opened in existing LMMS 1.2.2 with all waveforms loaded. | `deferred`: user chose a simpler Saun/Tupac example; original project preserved |
+| `/mnt/c/Users/ranve/Music/southern-nights-remix/southern-nights-remix.wav`; SHA256 `bdaf4fb9d1ade21b04a9e9c29584246eb90aef11630c29842cd1b5588366f13c` | Existing audible remix candidate | `reviewed` | `tested`: 80.84 s, 44.1 kHz stereo PCM16, peak 0.99557; no absolute samples >=0.9999. Listening and renderer provenance unverified. | `candidate`: user audition; does not establish keyboard performance |
+| `/home/ranveer/app/music-app/engine/studio-shared/instruments/wyclef_chop01/wyclef_chop01.sfz`; SHA256 `4f9ba621e43d990fa66e5cc191f8db1430ebd17489bb132f1a3917b2da9ef0ca` and sibling README.txt | Check saved keyboard kit | `reviewed` | `tested`: 25 WAV zones exist; README says root C3 assumed; inspected zone is mono. Host playback/tuning untested. | `candidate`: verify a tonal root or use original-pitch chop playback |
+| https://docs.lmms.io/user-manual/instruments/audiofileprocessor | WAV sampler, bounds, root, pitch/speed behavior | `reviewed` official documentation | `tested`: sampled syllable played audibly through WSLg PulseAudio; saved notes rendered nonzero output in LMMS 1.2.2 | `adopted`: see [Saun/Tupac proof](saun-di-tupac-remix.md) |
+| https://docs.lmms.io/user-manual/jp_2/3-navigating-lmms/3.6 | Computer keyboard input and base-note setting; page body contains English instructions | `reviewed` official documentation, legacy manual | `tested`: simulated Q W E Q keyboard events recorded four persisted notes; root configured in AFP | `adopted`: user should test physical keyboard feel/latency |
+| https://docs.lmms.io/user-manual/getting-started/faq | Free DAW availability and sample import | `reviewed` official documentation | `tested`: existing Linux LMMS 1.2.2 extraction found and used; old bundled PulseAudio needed per-launch system-library override | `adopted`: no new DAW installation or purchase |
+| https://www.ableton.com/en/trial/ | Optional trial with saving/exporting | `reviewed` official documentation | Trial availability for this account and local use untested | `deferred`: fallback if free workflow is unsuitable; no purchase or authorization performed |
+| https://www.ableton.com/en/live-manual/12/routing-and-i-o/#playing-midi-with-the-computer-keyboard | Computer keys as MIDI input | `reviewed` official manual | Not tested in Live locally | `deferred`: alternative keyboard playback route |
+| https://www.ableton.com/en/live-manual/12/live-instrument-reference/ | Simpler sample/slice playback and warping | `reviewed` official manual | Not tested locally | `deferred`: alternative sampler route |
+| https://www.ableton.com/en/live-manual/12/audio-clips-tempo-and-warping/ | Timing and tempo conversion reference | `reviewed` official manual | No Live warp test performed | `deferred`: compare if trial is needed |
+| https://help.ableton.com/hc/en-us/articles/115001134410-Supported-sample-formats | Avoid assuming SFZ/native sampler compatibility | `reviewed` official documentation | No SFZ host import test performed | `deferred`: test the chosen host; original WAV is enough for first proof |
+| https://github.com/spotify/basic-pitch | Limits of transcription on mixed material | `reviewed` upstream README | Import passes doctor; no musical transcription evaluation performed | `deferred`: audio sampling does not require transcription |
+
+Runtime versions tested: Python 3.11.15, uv 0.11.20, pytest 9.1.1, Ruff 0.15.22, librosa 0.11.0, soundfile 0.14.0, numpy 1.26.4, audio-separator 0.30.2, torch 2.12.1+cu130. Official web documentation was checked on 2026-10-10; it is not a locally pinned or installed software revision.

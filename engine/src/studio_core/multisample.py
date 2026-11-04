@@ -7,7 +7,7 @@ load instructions for Ableton.
 
 Honest scope: this is repitch-based multisampling from a single sample. It is
 ideal for tonal chops, hooks and stabs. It is not a true multi-velocity, many-
-recorded-pitch instrument — for that use the neural ``timbre`` path.
+recorded-pitch instrument. Neural timbre transfer does not supply those missing layers.
 """
 
 from __future__ import annotations
@@ -97,10 +97,18 @@ Zones       : {len(kit.zones)} (one WAV per semitone)
 Load in Ableton (two options):
   A) Fastest — drag the ORIGINAL chop onto a MIDI track's Simpler. Set Simpler
      to "Classic" or "One-Shot" mode; it repitches chromatically across the
-     MiniLab automatically. Set the root pad to {kit.root_note}.
-  B) Full control — drag these per-note WAVs into Sampler / a Drum Rack, or load
-     {kit.name}.sfz in an SFZ player (sfizz, Sforzando). Each key already plays
-     the sample transposed to that pitch.
+     keyboard automatically. Calibrate Transpose/Detune against the source's
+     root MIDI note {kit.root_midi}; loading a WAV does not detect its pitch.
+  B) Load {kit.name}.sfz in an SFZ-compatible plugin (sfizz, Sforzando) on a MIDI
+     track. The supplied map assigns all WAVs to keys automatically. Ableton's
+     Simpler does not directly load this SFZ mapping.
+  C) Manual zoning in a compatible multisampler: each WAV belongs to its listed
+     MIDI note, with that same root note. Importing all files is not a complete
+     key map by itself. Octave labels differ between DAWs; use MIDI numbers.
+
+Select the controller as the MIDI input, arm the track, enable monitoring and
+check the controller's octave range. Notes are played by the host instrument;
+you do not copy sample files into the MiniLab or MIDI-learn every piano key.
 
 Files:
 {zone_lines}

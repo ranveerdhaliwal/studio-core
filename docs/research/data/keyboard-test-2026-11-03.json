@@ -1,0 +1,259 @@
+{
+  "source": "/home/ranveer/app/music-app/engine/studio-shared/audio/Tujhe_Dekha_Toh__Piano_Instrumental___005od2S9Lj4__6a0c2783.wav",
+  "source_id": "Tujhe_Dekha_Toh__Piano_Instrumental___005od2S9Lj4__6a0c2783",
+  "source_sha256": "29f050c2afbd5eef02008f743307378ed8f79dd706e139652612412fa86db4ab",
+  "source_start": 2.195,
+  "source_end": 2.494,
+  "measured_midi": 52.149957715000774,
+  "root_midi": 52,
+  "root_note": "E3",
+  "tuning_cents": -14.995771500077382,
+  "sample_rate": 44100,
+  "channels": 1,
+  "librosa": "0.11.0",
+  "soundfile": "0.14.0",
+  "builder_sha256": "ca75f1e8aa3b35b8435549b5f3f01d9331a265dd94b3b9932caa708949c73adf",
+  "multisample_module_sha256": "b7fbf60ee998b0ac294202b3aa54ec87f33726143f501a3ffceda9d03a1412d7",
+  "notes": [
+    {
+      "midi": 40,
+      "note": "E2",
+      "wav": "040_E2.wav",
+      "sha256": "0903a2bb5c0dec278c690cb73b8d3e9c61dec95633054ad30c16cafdb79264c4",
+      "mp3_sha256": "23b113d35241226322d25bb5a612f5e3d1ce6af92bfb9339a759edf5f344cff7",
+      "peak": 0.31884765625
+    },
+    {
+      "midi": 41,
+      "note": "F2",
+      "wav": "041_F2.wav",
+      "sha256": "9f00a1c93c2083748e8d6a3092f4d204f1d297c20ced625d9ed9f97041033345",
+      "mp3_sha256": "d88cd6596906e1af7f2253074a9f96251cf28cd9acd9ac90533c4c4aa9327f9f",
+      "peak": 0.337188720703125
+    },
+    {
+      "midi": 42,
+      "note": "F#2",
+      "wav": "042_F#2.wav",
+      "sha256": "f4f2bf38c78eb6ca24ef6f8cf4758cb1dba64a9657643013e7beaebe61fbd1d6",
+      "mp3_sha256": "4669e97b0f54fcf3140c497957b421a0a049191a9753f711bc64b8c85cd2b711",
+      "peak": 0.33319091796875
+    },
+    {
+      "midi": 43,
+      "note": "G2",
+      "wav": "043_G2.wav",
+      "sha256": "ce4834989fbb04e0cd9279cea3a515c5e95fd70e7bd785a43a3284d11bbd1d97",
+      "mp3_sha256": "09dc2fce7418f54f94769905e727d1bcad5be96a07f23b13dcf58c8faf531011",
+      "peak": 0.33380126953125
+    },
+    {
+      "midi": 44,
+      "note": "G#2",
+      "wav": "044_G#2.wav",
+      "sha256": "a37c77d9fd460b341a184811458dcbe7b5af7ef9a88fb96b013f7f7d0bdf3c50",
+      "mp3_sha256": "f01bd38419b4e0e90ca37563fb320571b22290df09676379a4c137ebef015bbf",
+      "peak": 0.33514404296875
+    },
+    {
+      "midi": 45,
+      "note": "A2",
+      "wav": "045_A2.wav",
+      "sha256": "76eee33b50542712e3700157a90bf19186508846402769d50bf8b37c6ee4d12f",
+      "mp3_sha256": "90ea5dc030c25023b70ad0aea8d5c40932fc964ff2086665d9a48ee53f2c2ec9",
+      "peak": 0.339569091796875
+    },
+    {
+      "midi": 46,
+      "note": "A#2",
+      "wav": "046_A#2.wav",
+      "sha256": "5fd27aa828f1dbf20c6baa3193b93d84c904f3584e68c6afea6b225d3eff163e",
+      "mp3_sha256": "46dc55f3ade03cae574ac574ae58136e9b800cbad7b876d009a3ef79879e6987",
+      "peak": 0.339141845703125
+    },
+    {
+      "midi": 47,
+      "note": "B2",
+      "wav": "047_B2.wav",
+      "sha256": "c124fa0600dae64fa6a9f8d890b965313c683eab06201731ce01c059129589d6",
+      "mp3_sha256": "08a052904c54732d6b8da444ea750d7560c518d2bb22e91e580c5e91feb1b7aa",
+      "peak": 0.33746337890625
+    },
+    {
+      "midi": 48,
+      "note": "C3",
+      "wav": "048_C3.wav",
+      "sha256": "909f544ca1548b34193846ad47ccfd59433a40829b2c8a0e8e68e576960f6bee",
+      "mp3_sha256": "cc50ce11147ead03478b3bd1f628e55a130e65120e658e0cb36f53271f900292",
+      "peak": 0.3365478515625
+    },
+    {
+      "midi": 49,
+      "note": "C#3",
+      "wav": "049_C#3.wav",
+      "sha256": "68f242db8b145c0fba823ea765b767bfca7014e1a8b3c0ed6ad5d0f702ea7b01",
+      "mp3_sha256": "63ddacd097d85b0101a9248c59595b43bac163aceaa041ca1319a14343c69b82",
+      "peak": 0.33880615234375
+    },
+    {
+      "midi": 50,
+      "note": "D3",
+      "wav": "050_D3.wav",
+      "sha256": "742ebd9cf71aa4743b53a99bfffa663273a817ceef8cf0613e11e33177dcfe3e",
+      "mp3_sha256": "38c0d40739b747e170ee085e380c4ac4042407522018b4aea7d88fe211441690",
+      "peak": 0.341705322265625
+    },
+    {
+      "midi": 51,
+      "note": "D#3",
+      "wav": "051_D#3.wav",
+      "sha256": "262dc04cef7073204ea924b52112487f554e57c7cec86aed753dbabc9561419f",
+      "mp3_sha256": "e41c931a3bd36d27e704de48193e758864997805751a38948ea4103f79502ee4",
+      "peak": 0.343292236328125
+    },
+    {
+      "midi": 52,
+      "note": "E3",
+      "wav": "052_E3.wav",
+      "sha256": "6acb57c70ac126d29f02e3424558e149016b6636b2feb857b6f696a0faab909f",
+      "mp3_sha256": "f5c20df97fd35c1fda0f2b4cb1a8315847a677c29b5ab61ba2695107e8825b58",
+      "peak": 0.3499755859375
+    },
+    {
+      "midi": 53,
+      "note": "F3",
+      "wav": "053_F3.wav",
+      "sha256": "ee8f0632721b0c3b4cc0fe75c42b47c16c3225f85cd9ad69a0d857ae12178c5c",
+      "mp3_sha256": "eedcc5aad77cc7a903e2efa49354f2f041a6b79d63dc643d424984719cd67134",
+      "peak": 0.3597412109375
+    },
+    {
+      "midi": 54,
+      "note": "F#3",
+      "wav": "054_F#3.wav",
+      "sha256": "fd0be9bc066412d67a6f1fa4362604faddb5f8c488d50b24279422f6a73fc8ad",
+      "mp3_sha256": "222eeb90b56bc6eec63e35c84c76d909051c14a3c5d629af1b048edc6e2ac1ee",
+      "peak": 0.360992431640625
+    },
+    {
+      "midi": 55,
+      "note": "G3",
+      "wav": "055_G3.wav",
+      "sha256": "c029c055829dd6049187f830226601a024754146a9542243d7d5f5a353bd52a4",
+      "mp3_sha256": "a11fbcd62a71c5a2d4dc9b9c62c51b437d5aed2c5f1f7e1002479c45732deb5a",
+      "peak": 0.355499267578125
+    },
+    {
+      "midi": 56,
+      "note": "G#3",
+      "wav": "056_G#3.wav",
+      "sha256": "71fc2bd23cfb0ac77c875dc5c6a1bf8eb4a431787433dc7a73d24ab9ddd031d4",
+      "mp3_sha256": "f8afd164b770b210f81e13312ce392ebf138fefed4536c102dac024112bed5af",
+      "peak": 0.349853515625
+    },
+    {
+      "midi": 57,
+      "note": "A3",
+      "wav": "057_A3.wav",
+      "sha256": "d7b41e59e19c33d061514e8b0cef743080fb036e30ef6e9f04313fb3c65e7e45",
+      "mp3_sha256": "60387408fa4a2a72963433951c1330df607151b51e928d20ce20a5b2d57f9a24",
+      "peak": 0.348114013671875
+    },
+    {
+      "midi": 58,
+      "note": "A#3",
+      "wav": "058_A#3.wav",
+      "sha256": "1835fa6870f9fac54e936cbe29fe41979ff4f573a506fcd09154a15fcacf425f",
+      "mp3_sha256": "93c8539dcebf34c71d36899e68f21717af5e93d5a7c89e5e5e8be784bc9f5bc3",
+      "peak": 0.348419189453125
+    },
+    {
+      "midi": 59,
+      "note": "B3",
+      "wav": "059_B3.wav",
+      "sha256": "316843c3551477b01ba3900b4dbac64ceda91b3332c3efa558edc578b8206281",
+      "mp3_sha256": "7628455479d1d34bd8684ca4ccd6541acc00ccd0ed693de22f25176dcc3040f6",
+      "peak": 0.3323974609375
+    },
+    {
+      "midi": 60,
+      "note": "C4",
+      "wav": "060_C4.wav",
+      "sha256": "1d3d27d1950b942faa018b823ebf954de7609cb0e2a54745d342429d0c53a4db",
+      "mp3_sha256": "b29069939ba3b6da7c2335c23f7d245489e9f3675a6e1738ec609b7db0c8aabe",
+      "peak": 0.335906982421875
+    },
+    {
+      "midi": 61,
+      "note": "C#4",
+      "wav": "061_C#4.wav",
+      "sha256": "a304014af55198cfb6f4128c395adf30d03da04f7bd17c87ca5b820a810cd3af",
+      "mp3_sha256": "762038ac03202fdae4b0af32c9f309ddf2189d29cd85581393430c4c6e93fd73",
+      "peak": 0.3271484375
+    },
+    {
+      "midi": 62,
+      "note": "D4",
+      "wav": "062_D4.wav",
+      "sha256": "a27cf4e6875960fa964c6dbfa4b11c662ea79ffa8d7028443c62a4170d335568",
+      "mp3_sha256": "374547da12e545213e73d7a491fb62834d71acdb5e58aa118545b78f9eca7dc8",
+      "peak": 0.332122802734375
+    },
+    {
+      "midi": 63,
+      "note": "D#4",
+      "wav": "063_D#4.wav",
+      "sha256": "e1cdf980efa232ac922f2fabe0bc60711d4635ed4908b6c266d5e96f0f9ad195",
+      "mp3_sha256": "ab874f6e41eb43df7a085e22090df54bb260d28687b254c0c96eff000b05c37f",
+      "peak": 0.3118896484375
+    },
+    {
+      "midi": 64,
+      "note": "E4",
+      "wav": "064_E4.wav",
+      "sha256": "96139e32d3115f36b56eb74b56e39ad18f5778be095548ee51a252c80fdbc9f2",
+      "mp3_sha256": "ce2122ae15e10ba2390d4c1b3e7c20ffbf6e48d987b5a0bebb41078a21f1eaca",
+      "peak": 0.328582763671875
+    }
+  ],
+  "duration": 23.368979591836734,
+  "sections": {
+    "reference": 0.5,
+    "chromatic_sweep": 3,
+    "melody": 15.249999999999993,
+    "chords": 21.069999999999997
+  },
+  "wav_peak": 0.44518890380859377,
+  "decoded_mp3_peak": 0.44488525390625,
+  "mp3_sha256": "25ef170f2aaa52b16d1cbc495fc431e8d188d25a4b0c4a3c1b31312696ac9302",
+  "wav_sha256": "126a6032212e95ce67bcc84f6c3b42419d8db4ebab9dc4c796edaa036b146536",
+  "status": "rendered; musical quality awaits audition",
+  "pitch_spot_checks": [
+    {
+      "midi": 40,
+      "measured_midi": 40.0063705850063,
+      "cents_error": 0.637058500630161
+    },
+    {
+      "midi": 45,
+      "measured_midi": 45.00637058500631,
+      "cents_error": 0.6370585006308715
+    },
+    {
+      "midi": 52,
+      "measured_midi": 52.0063705850063,
+      "cents_error": 0.637058500630161
+    },
+    {
+      "midi": 59,
+      "measured_midi": 59.006370585006295,
+      "cents_error": 0.6370585006294505
+    },
+    {
+      "midi": 64,
+      "measured_midi": 64.0063705850063,
+      "cents_error": 0.6370585006294505
+    }
+  ],
+  "builder_snapshot": "build_sample_keyboard_demo.rendered.py"
+}

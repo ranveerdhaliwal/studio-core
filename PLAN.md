@@ -4,6 +4,8 @@ Turning reference songs into **playable material** so you can jam on the MiniLab
 
 **Last updated:** 2026-07-16
 
+Current intent: manual remixing of existing songs, laptop-keyboard playing when useful, and no required hardware/DAW purchase. Follow [docs/REMIX_WORKFLOW.md](docs/REMIX_WORKFLOW.md) and [docs/STATUS.md](docs/STATUS.md). Recipe-based rendering and repo-root review delivery now implement the iteration loop. The Ableton/MiniLab-first priorities and tempo guesses below are historical, not current requirements.
+
 ---
 
 ## The core loop (what this is really for)
