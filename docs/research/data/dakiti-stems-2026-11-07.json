@@ -1,0 +1,555 @@
+{
+  "date": "2026-11-07",
+  "source_url": "https://www.youtube.com/watch?v=30YlLGeUReY",
+  "source_id": "Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc",
+  "analysis": {
+    "bpm_estimate": 110.0,
+    "key_estimate": "E minor",
+    "key_confidence": 0.752,
+    "musically_verified": false
+  },
+  "versions": {
+    "audio-separator": "0.30.2",
+    "torch": "2.12.1",
+    "librosa": "0.11.0",
+    "soundfile": "0.14.0"
+  },
+  "assets": [
+    {
+      "kind": "source",
+      "path": "studio-shared/sources/Bad Bunny - DAKITI (Letra) ft. Jhayco [30YlLGeUReY].mp3",
+      "created_at": "2026-11-08T05:48:12.439042Z",
+      "meta": {},
+      "bytes": 6058740,
+      "sha256": "a7e82d492cf85dc52b4557f569dd05960aa30934a9b8f0d970ddbdb32d843745"
+    },
+    {
+      "kind": "audio",
+      "path": "studio-shared/audio/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc.wav",
+      "created_at": "2026-11-08T05:48:13.351920Z",
+      "meta": {
+        "sample_rate": 44100,
+        "channels": 2,
+        "format": "wav"
+      },
+      "bytes": 36180196,
+      "sha256": "ee312c50597d0ce55ca4b8629e61ff462bce1226274b3bc9f3917bb05dd64fbf",
+      "frames": 9044992,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 205.10185941043085,
+      "peak": 1.0,
+      "finite": true,
+      "full_scale_samples": 13331
+    },
+    {
+      "kind": "stem",
+      "path": "studio-shared/stems/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc_(Bass)_htdemucs_ft.wav",
+      "created_at": "2026-11-08T05:48:51.535510Z",
+      "meta": {
+        "stem": "bass",
+        "model": "htdemucs_ft.yaml",
+        "pass": "coarse"
+      },
+      "bytes": 36180012,
+      "sha256": "6e92c948895504704d216fd432461b32b50783c42b97d8e4526d4d9b0b135cef",
+      "frames": 9044992,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 205.10185941043085,
+      "peak": 0.74298095703125,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "stem",
+      "path": "studio-shared/stems/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc_(Drums)_htdemucs_ft.wav",
+      "created_at": "2026-11-08T05:48:51.536142Z",
+      "meta": {
+        "stem": "drums",
+        "model": "htdemucs_ft.yaml",
+        "pass": "coarse"
+      },
+      "bytes": 36180012,
+      "sha256": "7c6c40bb5ca6dbdef9e35a3eb0e116a9ef63be219d3e8f4155fe1a8e989291b7",
+      "frames": 9044992,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 205.10185941043085,
+      "peak": 0.89996337890625,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "stem",
+      "path": "studio-shared/stems/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc_(Other)_htdemucs_ft.wav",
+      "created_at": "2026-11-08T05:48:51.537097Z",
+      "meta": {
+        "stem": "other",
+        "model": "htdemucs_ft.yaml",
+        "pass": "coarse"
+      },
+      "bytes": 36180012,
+      "sha256": "96939e618e35c1c2510220e84010a4c38dd82b4282bacec9943627cda1404230",
+      "frames": 9044992,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 205.10185941043085,
+      "peak": 0.89996337890625,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "stem",
+      "path": "studio-shared/stems/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc_(Vocals)_htdemucs_ft.wav",
+      "created_at": "2026-11-08T05:48:51.537433Z",
+      "meta": {
+        "stem": "vocals",
+        "model": "htdemucs_ft.yaml",
+        "pass": "coarse"
+      },
+      "bytes": 36180012,
+      "sha256": "af18f799c5da4733781cec968aad5f0d17aded8eb5ede4086dedd39e5cf455e1",
+      "frames": 9044992,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 205.10185941043085,
+      "peak": 0.89996337890625,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "stem",
+      "path": "studio-shared/stems/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/fine_other/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc_(Other)_htdemucs_ft_(Instrumental)_Kim_Vocal_2.wav",
+      "created_at": "2026-11-08T05:48:59.523652Z",
+      "meta": {
+        "stem": "other_instrumental",
+        "model": "Kim_Vocal_2.onnx",
+        "pass": "fine_other",
+        "parent_stem": "other"
+      },
+      "bytes": 36180012,
+      "sha256": "551a28f26323dc628482a94a3b7ddb90b3a48ae6b767a50d4994d9d34369480d",
+      "frames": 9044992,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 205.10185941043085,
+      "peak": 0.899169921875,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "stem",
+      "path": "studio-shared/stems/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/fine_other/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc_(Other)_htdemucs_ft_(Vocals)_Kim_Vocal_2.wav",
+      "created_at": "2026-11-08T05:48:59.524331Z",
+      "meta": {
+        "stem": "backing_vocals",
+        "model": "Kim_Vocal_2.onnx",
+        "pass": "fine_other",
+        "parent_stem": "other"
+      },
+      "bytes": 36180012,
+      "sha256": "1cee09c41e29a975969c4a65edfcb01596e7554c389c0fb1b24835dd1c084734",
+      "frames": 9044992,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 205.10185941043085,
+      "peak": 0.411407470703125,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_00.wav",
+      "created_at": "2026-11-08T05:49:12.297803Z",
+      "meta": {
+        "stem": "bass",
+        "index": 0,
+        "start": 168.356,
+        "duration": 0.337,
+        "peak": 0.5965
+      },
+      "bytes": 59436,
+      "sha256": "172db2d59a6e7820e3aea0a2d610fd2864373968d86fedc458895ffc61ade450",
+      "frames": 14848,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.33668934240362813,
+      "peak": 0.644012451171875,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_01.wav",
+      "created_at": "2026-11-08T05:49:12.301929Z",
+      "meta": {
+        "stem": "bass",
+        "index": 1,
+        "start": 146.831,
+        "duration": 0.197,
+        "peak": 0.5614
+      },
+      "bytes": 34860,
+      "sha256": "2259d3cda799f0a742b92c93260037e5fe538920debf37f2859d441a4af10239",
+      "frames": 8704,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.19736961451247165,
+      "peak": 0.580902099609375,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_02.wav",
+      "created_at": "2026-11-08T05:49:12.311697Z",
+      "meta": {
+        "stem": "bass",
+        "index": 2,
+        "start": 159.672,
+        "duration": 1.0,
+        "peak": 0.5422
+      },
+      "bytes": 176444,
+      "sha256": "7fe3ab868b3bce1c37671004937a0531fdbe6443c437086bf7e66bdb4ace8adf",
+      "frames": 44100,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 1.0,
+      "peak": 0.62103271484375,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_03.wav",
+      "created_at": "2026-11-08T05:49:12.315110Z",
+      "meta": {
+        "stem": "bass",
+        "index": 3,
+        "start": 147.029,
+        "duration": 0.197,
+        "peak": 0.5377
+      },
+      "bytes": 34860,
+      "sha256": "751b16e3cb12635ca711ef8789d86fa4914a411ee9dac17bacb23323b1d31cb6",
+      "frames": 8704,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.19736961451247165,
+      "peak": 0.541351318359375,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_04.wav",
+      "created_at": "2026-11-08T05:49:12.319566Z",
+      "meta": {
+        "stem": "bass",
+        "index": 4,
+        "start": 173.244,
+        "duration": 0.279,
+        "peak": 0.5141
+      },
+      "bytes": 49192,
+      "sha256": "81679b953fad853c2785122744f7ed04b5b73d0214a94b1ab80d13dd33eefba6",
+      "frames": 12287,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.27861678004535145,
+      "peak": 0.580291748046875,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_05.wav",
+      "created_at": "2026-11-08T05:49:12.323329Z",
+      "meta": {
+        "stem": "bass",
+        "index": 5,
+        "start": 165.744,
+        "duration": 0.453,
+        "peak": 0.4853
+      },
+      "bytes": 79916,
+      "sha256": "9b9741890a1d9f5bf6467b6964b835f2b8db2432b35b504adb403b34167d6185",
+      "frames": 19968,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.4527891156462585,
+      "peak": 0.625244140625,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_06.wav",
+      "created_at": "2026-11-08T05:49:12.327598Z",
+      "meta": {
+        "stem": "bass",
+        "index": 6,
+        "start": 170.562,
+        "duration": 0.29,
+        "peak": 0.4809
+      },
+      "bytes": 51248,
+      "sha256": "055ef78b5aa7f24917bb1688c41fff574193b432f839e80ea35b9b5e85e2ff2b",
+      "frames": 12801,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.29027210884353744,
+      "peak": 0.544586181640625,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_07.wav",
+      "created_at": "2026-11-08T05:49:12.331332Z",
+      "meta": {
+        "stem": "bass",
+        "index": 7,
+        "start": 78.054,
+        "duration": 0.104,
+        "peak": 0.4792
+      },
+      "bytes": 18476,
+      "sha256": "7018be761d907113db87ef75cbccf8aa5c06aa2101fb596271b7610ed756f440",
+      "frames": 4608,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.10448979591836735,
+      "peak": 0.530059814453125,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_08.wav",
+      "created_at": "2026-11-08T05:49:12.335401Z",
+      "meta": {
+        "stem": "bass",
+        "index": 8,
+        "start": 165.558,
+        "duration": 0.139,
+        "peak": 0.4757
+      },
+      "bytes": 24620,
+      "sha256": "72def307e9acc4db67212750530ee524da4ffb0ed83d093205a95724bd148073",
+      "frames": 6144,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.13931972789115646,
+      "peak": 0.581573486328125,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_09.wav",
+      "created_at": "2026-11-08T05:49:12.338485Z",
+      "meta": {
+        "stem": "bass",
+        "index": 9,
+        "start": 172.919,
+        "duration": 0.325,
+        "peak": 0.4752
+      },
+      "bytes": 57388,
+      "sha256": "7d3b70f6013ed9886ce09d53a402e92d3f44d2d2ad8afa991f9f0277b1b4d96a",
+      "frames": 14336,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.3250793650793651,
+      "peak": 0.54888916015625,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_10.wav",
+      "created_at": "2026-11-08T05:49:12.342661Z",
+      "meta": {
+        "stem": "bass",
+        "index": 10,
+        "start": 145.403,
+        "duration": 0.07,
+        "peak": 0.4743
+      },
+      "bytes": 12332,
+      "sha256": "3e9ca0fa5eb52a230edaabcc8a584648ab44934fd5fddd1d4dd86906feebba6b",
+      "frames": 3072,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.06965986394557823,
+      "peak": 0.538177490234375,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_11.wav",
+      "created_at": "2026-11-08T05:49:12.345806Z",
+      "meta": {
+        "stem": "bass",
+        "index": 11,
+        "start": 145.067,
+        "duration": 0.29,
+        "peak": 0.4647
+      },
+      "bytes": 51240,
+      "sha256": "a78c3822d42c2661a2b537b094715eecc937de346a135f909ece4ee43a8364e7",
+      "frames": 12799,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.2902267573696145,
+      "peak": 0.561431884765625,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_12.wav",
+      "created_at": "2026-11-08T05:49:12.349840Z",
+      "meta": {
+        "stem": "bass",
+        "index": 12,
+        "start": 15.72,
+        "duration": 0.081,
+        "peak": 0.4623
+      },
+      "bytes": 14380,
+      "sha256": "f8b0c8a8345bd2b1946c1eb6b80bdbd21520368088f88b4571e67f4864b5b6a7",
+      "frames": 3584,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.08126984126984127,
+      "peak": 0.492034912109375,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_13.wav",
+      "created_at": "2026-11-08T05:49:12.352971Z",
+      "meta": {
+        "stem": "bass",
+        "index": 13,
+        "start": 77.589,
+        "duration": 0.255,
+        "peak": 0.4606
+      },
+      "bytes": 45100,
+      "sha256": "2efbbd95005633f879e0fddb261841000659f98a1e2f3893fb88dcd5205b79e5",
+      "frames": 11264,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.25541950113378686,
+      "peak": 0.493377685546875,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_14.wav",
+      "created_at": "2026-11-08T05:49:12.357176Z",
+      "meta": {
+        "stem": "bass",
+        "index": 14,
+        "start": 161.831,
+        "duration": 0.302,
+        "peak": 0.4583
+      },
+      "bytes": 53292,
+      "sha256": "4e2714cfa7977073bccd48e2de9db4f86ce98319a5046f7fae46289ddc91c28e",
+      "frames": 13312,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.301859410430839,
+      "peak": 0.56884765625,
+      "finite": true,
+      "full_scale_samples": 0
+    },
+    {
+      "kind": "oneshot",
+      "path": "studio-shared/oneshots/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass/oneshot_15.wav",
+      "created_at": "2026-11-08T05:49:12.360528Z",
+      "meta": {
+        "stem": "bass",
+        "index": 15,
+        "start": 164.003,
+        "duration": 0.151,
+        "peak": 0.4571
+      },
+      "bytes": 26668,
+      "sha256": "f17f6556727c517ba28ecf581ddc93ba04f10482447e0768c801af51ccb76ecf",
+      "frames": 6656,
+      "sample_rate": 44100,
+      "channels": 2,
+      "duration": 0.1509297052154195,
+      "peak": 0.499176025390625,
+      "finite": true,
+      "full_scale_samples": 0
+    }
+  ],
+  "models": [
+    {
+      "file": "htdemucs_ft.yaml",
+      "bytes": 149,
+      "sha256": "69470b8c1bbd674437b51bc9fb491327a10ab0396b702c93389b9cf750016346"
+    },
+    {
+      "file": "f7e0c4bc-ba3fe64a.th",
+      "bytes": 84141271,
+      "sha256": "ba3fe64ae8ef66ac9a4857222ce48efbdc5eb3ad375cb79dd13debee5aaa4066"
+    },
+    {
+      "file": "d12395a8-e57c48e6.th",
+      "bytes": 84141271,
+      "sha256": "e57c48e6b0e38af4f7118d7bd08c49f0a0c0edf7d09143bdd902ea0d237303e6"
+    },
+    {
+      "file": "92cfc3b6-ef3bcb9c.th",
+      "bytes": 84141271,
+      "sha256": "ef3bcb9c8b40d14ae5d51b6db2587339cc12c6b77c0be151ce6d69002e087bf2"
+    },
+    {
+      "file": "04573f0d-f3cf25b2.th",
+      "bytes": 84141271,
+      "sha256": "f3cf25b222c4eed7cd49dd8b2c9597d50c18bd154090f7b919cfa5f93cf22c49"
+    },
+    {
+      "file": "Kim_Vocal_2.onnx",
+      "bytes": 66759214,
+      "sha256": "ce74ef3b6a6024ce44211a07be9cf8bc6d87728cc852a68ab34eb8e58cde9c8b"
+    }
+  ],
+  "previews": [
+    {
+      "path": "review/DAKITI - Bass.mp3",
+      "sha256": "a80c2ee0296040bbbbf20a7c081a48738e7661e5f7aa7052282d8839e73dacc8",
+      "bytes": 4133646,
+      "decoded_peak": 0.525844156742096,
+      "duration": 205.10185941043085,
+      "gain_db": -3
+    },
+    {
+      "path": "review/DAKITI - Other Instruments.mp3",
+      "sha256": "b0719a1597fe92adf107477e694a72182d97d9918b70f296337d0b9327b22e88",
+      "bytes": 4470049,
+      "decoded_peak": 0.637473464012146,
+      "duration": 205.10185941043085,
+      "gain_db": -3
+    }
+  ],
+  "checks": {
+    "aligned_full_stems": 6,
+    "finite_wavs": 23,
+    "export_hashes_match": true,
+    "auditory_quality_verified": false,
+    "hook_timestamp_confirmed": false
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "date": "2026-11-07",
+  "source_id": "Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc",
+  "source_url": "https://www.youtube.com/watch?v=30YlLGeUReY",
+  "method": "Compare all six stems with 4th-order 30-250 Hz bandpass RMS. Measures energy, not auditory identification; drums include kick energy. Preserve full unfiltered bass for excerpt.",
+  "stems": [
+    {
+      "stem": "bass.wav",
+      "sha256": "6e92c948895504704d216fd432461b32b50783c42b97d8e4526d4d9b0b135cef",
+      "opening_0_35s_low_band_rms": 0.13221267143771787,
+      "whole_track_low_band_rms": 0.10154894130808162
+    },
+    {
+      "stem": "drums.wav",
+      "sha256": "7c6c40bb5ca6dbdef9e35a3eb0e116a9ef63be219d3e8f4155fe1a8e989291b7",
+      "opening_0_35s_low_band_rms": 0.01172559693147593,
+      "whole_track_low_band_rms": 0.17043324138772797
+    },
+    {
+      "stem": "fine_other/backing_vocals.wav",
+      "sha256": "1cee09c41e29a975969c4a65edfcb01596e7554c389c0fb1b24835dd1c084734",
+      "opening_0_35s_low_band_rms": 7.089852680827659e-05,
+      "whole_track_low_band_rms": 0.0009023086479350476
+    },
+    {
+      "stem": "fine_other/other_instrumental.wav",
+      "sha256": "551a28f26323dc628482a94a3b7ddb90b3a48ae6b767a50d4994d9d34369480d",
+      "opening_0_35s_low_band_rms": 0.002230597367396622,
+      "whole_track_low_band_rms": 0.026074020998282595
+    },
+    {
+      "stem": "other.wav",
+      "sha256": "96939e618e35c1c2510220e84010a4c38dd82b4282bacec9943627cda1404230",
+      "opening_0_35s_low_band_rms": 0.002253389775053351,
+      "whole_track_low_band_rms": 0.026175130997383837
+    },
+    {
+      "stem": "vocals.wav",
+      "sha256": "af18f799c5da4733781cec968aad5f0d17aded8eb5ede4086dedd39e5cf455e1",
+      "opening_0_35s_low_band_rms": 0.015059738954001497,
+      "whole_track_low_band_rms": 0.021018069152377215
+    }
+  ],
+  "excerpt": {
+    "stem": "bass_focus",
+    "source_stem": "bass",
+    "start": 0,
+    "duration": 35,
+    "fade_in": 0.015,
+    "fade_out": 0.015,
+    "selection": "opening bass passage; inferred from stem energy, not a confirmed chorus boundary",
+    "wav": "studio-shared/sections/Bad_Bunny_-_DAKITI__Letra__ft__Jhayco__30YlLGeUReY__c485f4fc/bass_focus/opening_000-035.wav",
+    "wav_sha256": "cdb50c182cc2536d67494565bfca8cbd6f8ccc17ce0578c65f632f79189d22c6",
+    "mp3": "../review/DAKITI - Bass Focus.mp3",
+    "mp3_sha256": "148b9da243ee7f6de21d4285a587a4e4510141c2288694cfa61a184805bc61bc",
+    "preview_gain_db": -3,
+    "decoded_peak": 0.37344545125961304,
+    "decoded_duration": 35.0
+  },
+  "musical_audition": false
+}

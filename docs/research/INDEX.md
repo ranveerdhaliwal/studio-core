@@ -2,6 +2,7 @@
 
 | id | status | one-liner |
 |----|--------|-----------|
+| [dakiti-bass-library](projects/30YlLGeUReY-bass-library.md) | tested | 2026-11-07: DAKITI downloaded, six aligned stem WAVs, 16 automatic bass candidates and full bass/other previews; hook selection and musical audition pending |
 | keyboard-instrument-sounds | noted | Free SFZ packs vs AI gen for MiniLab playable tones (sax, etc.) |
 | [ableton-sampled-instruments](projects/ableton-sampled-instruments.md) | reviewed | 2026-11-03: MiniLab/Live Lite evaluation, historical sales, free plugins, current sample-mapping code and remaining instrument-quality work |
 | [free-sample-sources](projects/free-sample-sources.md) | tested | 2026-11-03: nine anonymous download sources, 53 external sounds, 25-note song-chop kit, local searchable browser and two review MP3s; 2026-11-04 restore tooling + user audition feedback; no subscriptions |
