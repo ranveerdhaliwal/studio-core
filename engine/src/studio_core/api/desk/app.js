@@ -113,7 +113,14 @@ function renderLibrary() {
     const info = element("span", null, "info");
     info.append(
       element("b", soundLabel(sound)),
-      element("small", sound.source + " · " + sound.duration.toFixed(2) + "s"),
+      element(
+        "small",
+        sound.source +
+          " · " +
+          (sound.zones
+            ? sound.recordings + " recordings"
+            : sound.duration.toFixed(2) + "s"),
+      ),
     );
     row.title = sound.name + " · " + sound.kind;
     row.append(element("span", "▶", "audition"), info);
@@ -154,6 +161,8 @@ async function selectSound(item, decoded) {
   buffer = next;
   $("title").textContent = soundLabel(item);
   $("cents").value = "0";
+  $("instrumentZip").hidden = !item.zones;
+  if (item.zones) $("instrumentZip").href = "/api/desk/instruments/" + item.id;
   $("original").href = item.sourceId
     ? "/api/sources/" +
       encodeURIComponent(item.sourceId) +
@@ -171,10 +180,9 @@ async function selectSound(item, decoded) {
   const suggested = note
     ? (Number(note[2]) + 1) * 12 + noteNames.indexOf(note[1])
     : 60;
-  setRoot(settings?.root ?? suggested);
+  setRoot(settings?.root ?? item.root ?? suggested);
   $("cents").value = settings?.cents ?? 0;
-  $("pitchHint").textContent =
-    "Play with A W S E D F T G Y H U J K · 1–8 trigger pads";
+  hint();
   for (const row of $("sounds").children)
     row.classList.toggle("current", row.dataset.id === item.id);
   if (!$("export").hidden) summary();
@@ -212,6 +220,7 @@ function region(a, b) {
   $("start").value = start.toFixed(3);
   $("end").value = end.toFixed(3);
   $("length").textContent = seconds(end - start);
+  hint();
   draw();
 }
 function reset() {
@@ -271,7 +280,13 @@ function play(loop) {
   stop();
   context.resume();
   const began = context.currentTime;
-  const voice = (playing = playBuffer(buffer, { start, end, loop }));
+  const demo = current.zones?.find((z) => z.id === current.id);
+  const voice = (playing = playBuffer(buffer, {
+    start,
+    end,
+    loop,
+    level: 10 ** ((demo?.gain ?? 0) / 20),
+  }));
   $("play").textContent = "■ Stop";
   voice.onended = () => {
     if (playing === voice) stop();
@@ -353,34 +368,74 @@ function tuning() {
   );
 }
 $("cents").onchange = () => ($("cents").value = tuning());
-function keyOn(midi, velocity = 1) {
+function isInstrument() {
+  return current?.zones && start === 0 && end === buffer.duration;
+}
+
+function hint() {
+  $("pitchHint").textContent = isInstrument()
+    ? current.recordings +
+      " recordings · A–K to play · Hold Shift for soft notes"
+    : current?.zones
+      ? "Playing a single cut · Full restores all recordings"
+      : "Play with A W S E D F T G Y H U J K · 1–8 trigger pads";
+}
+function strike(midi, velocity) {
+  const pitch = Math.min(127, Math.max(0, midi - root + current.root));
+  const strength = Math.max(1, Math.round(velocity * 127));
+  return current.zones.find(
+    (z) =>
+      z.lokey <= pitch &&
+      pitch <= z.hikey &&
+      z.lovel <= strength &&
+      strength <= z.hivel,
+  );
+}
+
+// An unplayed note may still be decoding when the key is released or retriggered.
+async function keyOn(midi, velocity = 1) {
   if (!buffer) return;
   context.resume();
   keyOff(midi);
-  const voice = playBuffer(buffer, {
-    start,
-    end,
-    rate: 2 ** ((midi - root + tuning() / 100) / 12),
-    level: velocity,
-  });
-  voices.set(midi, voice);
-  const node = $("key" + midi);
-  node?.classList.add("pressed");
-  voice.onended = () => {
-    if (voices.get(midi) === voice) {
-      voices.delete(midi);
-      node?.classList.remove("pressed");
-    }
+  const token = {};
+  voices.set(midi, token);
+  $("key" + midi)?.classList.add("pressed");
+  const zone = isInstrument() ? strike(midi, velocity) : null;
+  const delta = midi - root + (zone ? current.root - zone.root : 0);
+  const options = {
+    rate: 2 ** ((delta + (tuning() + (zone?.tune ?? 0)) / 100) / 12),
+    level: velocity * 10 ** ((zone?.gain ?? 0) / 20),
+    ...(zone ? {} : { start, end }),
   };
+  try {
+    const decoded = zone ? await sample(zone.id) : buffer;
+    if (voices.get(midi) !== token) return;
+    token.voice = playBuffer(decoded, options);
+    token.voice.onended = () => {
+      if (voices.get(midi) === token) keyOff(midi, false);
+    };
+  } catch (error) {
+    if (voices.get(midi) === token) keyOff(midi);
+    notice(error.message, true);
+  }
 }
-function keyOff(midi) {
-  const voice = voices.get(midi);
-  if (voice) voice.stop();
+function keyOff(midi, release = true) {
+  const voice = voices.get(midi)?.voice;
+  if (release) voice?.release();
   voices.delete(midi);
   $("key" + midi)?.classList.remove("pressed");
 }
 function keyboard() {
   for (const midi of voices.keys()) keyOff(midi);
+  if (isInstrument()) {
+    // Prime the computer keyboard range. Leave distant notes on demand.
+    const near = current.zones.filter(
+      (z) =>
+        z.lokey <= bottom + 12 - root + current.root &&
+        z.hikey >= bottom - root + current.root,
+    );
+    for (const zone of near) sample(zone.id).catch(() => {});
+  }
   $("keys").replaceChildren();
   $("range").textContent = noteName(bottom) + " – " + noteName(bottom + 36);
   let white = 0;
@@ -402,7 +457,7 @@ function keyboard() {
     if (!black) white++;
     key.onpointerdown = (e) => {
       key.setPointerCapture(e.pointerId);
-      keyOn(note);
+      keyOn(note, e.shiftKey ? 0.55 : 1);
     };
     key.onlostpointercapture = () => keyOff(note);
     key.onclick = (e) => {
@@ -539,7 +594,7 @@ window.addEventListener("keydown", (e) => {
   )
     return;
   const offset = keys.indexOf(e.key.toLowerCase());
-  if (offset >= 0) keyOn(bottom + offset);
+  if (offset >= 0) keyOn(bottom + offset, e.shiftKey ? 0.55 : 1);
   if (/^[1-8]$/.test(e.key)) hit(bank * 8 + Number(e.key) - 1);
   if (e.code === "Space") {
     e.preventDefault();
@@ -689,7 +744,10 @@ pads =
 kitMenu();
 renderPads();
 keyboard();
-const initial = sounds.find((s) => s.name === "C4_ff") || sounds[0];
+const initial =
+  sounds.find((s) => s.name === "Spanish Classical Guitar") ||
+  sounds.find((s) => s.name === "C4_ff") ||
+  sounds[0];
 if (initial) await selectSound(initial);
 
 function openLinkedPage() {

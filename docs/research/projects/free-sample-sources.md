@@ -5,6 +5,21 @@ sounds, no paid subscriptions; download small selections without accounts where
 possible, and turn a sound from an existing song into a keyboard test. This is a
 broad living directory, not an exhaustive inventory of the internet.
 
+## Acoustic instruments
+
+Received and reviewed 2026-12-26 for natural, playable sounds without accounts or subscriptions. **Tested and adopted** as an optional bank. The [machine-readable ledger](../data/acoustic-2026-12-26.json) records every selected HTTPS download, Git tree and license URL, upstream commit and blob IDs, archive members, byte sizes, SHA-256 values, key centers, playback gain and tuning. The statuses below apply to the listed selections only.
+
+| Source and intended use | Verification and local result |
+| --- | --- |
+| [Versilian Community Sample Library](https://github.com/sgossner/VCSL) for acoustic keys, plucks, percussion and winds | CC0-1.0 at `7f9e4b50cf48d03092cbcb8091c77bc67cd81409`. 117 recordings in 11 instruments. Matched Git blobs. License SHA-256 `a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499`. |
+| [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) for orchestral strings, woodwinds and brass | CC0-1.0 at `52ceb8232052f43e60090dbdccc6eff7d0252ac2`. 94 recordings in eight instruments. Matched Git blobs. License SHA-256 `36ffd9dc085d529a7e60e1276d73ae5a030b020313e6c5408593a6ae2af39673`. |
+| [FreePats Spanish classical guitar](https://freepats.zenvoid.org/Guitar/acoustic-guitar.html) for a closely sampled plucked instrument | CC0, [SFZ release 20190618](https://freepats.zenvoid.org/Guitar/SpanishClassicalGuitar/SpanishClassicalGuitar-SFZ-20190618.7z). Extracted 48 WAVs and checked the publisher's key map. Verified selected-member restore with 7-Zip. |
+| [FreePats piano options](https://freepats.zenvoid.org/Piano/acoustic-grand-piano.html) | Reviewed as a candidate for another piano. Deferred pending feedback on the Steinway. No audio downloaded or tested from this page. |
+
+**Local evidence** — 260 files passed offline verification, including the guitar archive. Spectral checks informed octave conventions for piano and concert harp, a clarinet key center and kalimba tuning. Selected medium strikes for three very quiet high marimba notes. Playback adjustments are separate from the recordings. All 20 browser patches triggered and released in Chromium. Verified every pitch and velocity has one region per instrument and every ZIP contains the expected WAV hashes. See [playback and restoration](../../SAMPLE_LIBRARY.md#play-the-acoustic-collection).
+
+**Pending** — listening preferences, Mac, physical MIDI response and external sampler playback. Recheck upstream terms and hashes before changing releases.
+
 ## Start here
 
 **2026-11-04 update:** user says the keyboard-test notes sound okay; physical playing

@@ -2,7 +2,7 @@
 
 Sample Desk is a local browser studio for turning recordings into playable instruments and drum kits. Open a song, isolate a part, trim a sound, then play it with your computer keyboard or a USB MIDI controller. The Python engine also runs as a CLI and a local HTTP API.
 
-![Sample Desk showing a playable xylophone, waveform editor and two banks of pads](docs/sample-desk.png)
+![Sample Desk showing the Spanish classical guitar, waveform editor and two banks of pads](docs/sample-desk.png)
 
 ## Try it locally
 
@@ -22,6 +22,16 @@ Open [Sample Desk](http://127.0.0.1:8000/api/extractor). The engine serves this 
 - **Make a kit.** Drag a sound onto a pad or assign a waveform selection. Tap **1–8** to play, then switch between banks A and B. Named kits and tuning settings are saved in the browser.
 - **Explore stems.** Solo, mute and seek synchronized tracks. Keep the original mix muted while playing its separate parts.
 - **Export.** Download numbered WAVs for a DAW, SFZ keyboard and drum maps, a REAPER project or a compact SLOOP kit for the M-VAVE FM-1. The [workflow guide](docs/SAMPLE_DESK.md) covers MIDI mapping, backup and firmware compatibility.
+
+## Play 20 acoustic instruments
+
+From `engine/`, restore the free [acoustic collection](docs/SAMPLE_LIBRARY.md#play-the-acoustic-collection) once. The full bank downloads about 405 MB. For the guitar, install 7-Zip with `7z` or `7zz` on your path. You can also restore just the piano, percussion and other VCSL instruments using `--provider VCSL`.
+
+```sh
+uv run python scripts/restore_free_samples.py restore --acoustic
+```
+
+Refresh Sample Desk and filter by **Acoustic**. Select **Spanish Classical Guitar** and try **A S D F G H J K**. Each key picks a nearby recorded note. Try **Steinway B** with and without **Shift** to hear the difference between lighter and firmer playing. **Instrument ZIP** saves a complete mapped instrument for an SFZ-compatible sampler. [View the CC0 sources and checksums](docs/research/projects/free-sample-sources.md#acoustic-instruments).
 
 ## Optional setup
 

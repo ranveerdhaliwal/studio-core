@@ -70,6 +70,12 @@ export function playBuffer(
   voice.buffer = buffer;
   voice.playbackRate.value = rate;
   voice.connect(gain).connect(bus);
+  voice.release = () => {
+    const now = context.currentTime;
+    gain.gain.setValueAtTime(level, now);
+    gain.gain.exponentialRampToValueAtTime(0.00001, now + 0.12);
+    voice.stop(now + 0.12);
+  };
   voice.loop = loop;
   voice.loopStart = start;
   voice.loopEnd = end;

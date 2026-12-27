@@ -69,7 +69,7 @@ def extract_member(archive: Path, receipt: dict, destination: Path) -> None:
     if zipfile.is_zipfile(archive):
         with zipfile.ZipFile(archive) as container, container.open(member) as stream:
             install_stream(destination, receipt, stream)
-    elif archive.suffix == ".rar":
+    elif archive.suffix in {".rar", ".7z"}:
         executable = shutil.which("7z") or shutil.which("7zz")
         windows = Path("/mnt/c/Program Files/7-Zip/7z.exe")
         archive_arg = str(archive)
@@ -79,7 +79,7 @@ def extract_member(archive: Path, receipt: dict, destination: Path) -> None:
                 ["wslpath", "-w", str(archive)], text=True
             ).strip()
         if not executable:
-            raise RuntimeError("RAR restoration needs 7z/7zz or existing Windows 7-Zip")
+            raise RuntimeError("RAR/7z restoration needs 7z/7zz or existing Windows 7-Zip")
         # Capture to a temporary stream, never extract arbitrary archive paths.
         with tempfile.TemporaryFile() as stream:
             subprocess.run(

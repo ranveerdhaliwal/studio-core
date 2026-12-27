@@ -19,6 +19,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 from scipy.signal import resample_poly
 
+from studio_core import acoustic
 from studio_core.config import get_settings
 from studio_core.library import shared_path
 
@@ -55,7 +56,7 @@ def sample_index() -> dict[str, dict]:
     directory = root() / "sample-library"
     starter = directory / "free-starter"
     catalog = starter / "catalog.json"
-    entries = {}
+    entries = acoustic.index(directory)
     if catalog.is_file():
         for item in json.loads(catalog.read_text(encoding="utf-8")):
             path = (starter / item["original"]).resolve()
@@ -94,7 +95,11 @@ def sample_index() -> dict[str, dict]:
 
 @router.get("/samples")
 def samples() -> list[dict]:
-    return [{k: v for k, v in item.items() if k != "path"} for item in sample_index().values()]
+    return [
+        {k: v for k, v in item.items() if k != "path"}
+        for item in sample_index().values()
+        if not item.get("hidden")
+    ]
 
 
 def lookup(index: dict, key: str) -> Path:
@@ -111,10 +116,23 @@ def wav(y: np.ndarray, rate: int) -> bytes:
 
 @router.get("/samples/{key}")
 def sample_audio(key: str, download: bool = False) -> Response:
-    path = lookup(sample_index(), key)
+    path = acoustic.recording(root() / "sample-library", key) or lookup(sample_index(), key)
     if not download and path.suffix.lower() in {".aiff", ".aif"}:
         return Response(wav(*sf.read(path, dtype="float32")), media_type="audio/wav")
     return FileResponse(path, filename=path.name if download else None)
+
+
+@router.get("/instruments/{key}")
+def download_instrument(key: str) -> Response:
+    entries = sample_index()
+    item = entries.get(key)
+    if not item or not item.get("zones"):
+        raise HTTPException(404, "Instrument is incomplete or missing.")
+    return Response(
+        acoustic.instrument_zip(entries, item),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{item["name"]}.zip"'},
+    )
 
 
 class Selection(BaseModel):

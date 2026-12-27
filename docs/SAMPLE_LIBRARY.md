@@ -1,8 +1,32 @@
 # Free sample library and keyboard kits
 
-Updated 2026-11-04. **No paid sample subscriptions.** Prefer anonymous downloads;
+Updated 2026-12-26. **No paid sample subscriptions.** Prefer anonymous downloads;
 do not create accounts or submit an email to obtain packs unless requested.
 The agent runs these commands; the user chooses sounds by listening.
+
+## Play the acoustic collection
+
+The **Acoustic** filter in [Sample Desk](http://127.0.0.1:8000/api/extractor#studio) groups 259 WAVs into 20 instruments. These are selected ranges of real instruments. Near the extremes the player stretches the closest recording. Long notes end when the recording ends.
+
+| Try | Instruments |
+| --- | --- |
+| Keys and resonant percussion | Steinway B, Marimba, Vibraphone, Balafon, Tanzanian Kalimba |
+| Plucked sounds | Spanish Classical Guitar, Concert Harp, Folk Harp, Dan Tranh, Plucked Double Bass, Plucked Violas |
+| Bowed strings | Cello Section, Violin Section |
+| Winds and brass | Tenor Sax, Clarinet, Flute, Alto Recorder, Harmonica, Trumpet, French Horn |
+
+- Select a sound. The waveform and **Play** preview a representative note. Use the keyboard for the mapped instrument. Hold **Shift** while pressing letter keys for a softer touch. Steinway B, Marimba and the lower double bass have separate recordings for stronger strikes. MIDI velocity 80 and up selects that layer.
+- Drag on the waveform to play a cut across the keyboard. **Full** brings the whole instrument back. Pads play the single assigned sound. Volume adjustments during keyboard playback leave the WAVs unchanged.
+- **Instrument ZIP** contains the full original recordings, source credits and the default SFZ map. Unzip it first and keep the Samples folder beside the SFZ. For a custom cut or a tuned single sample use the existing export tab instead.
+
+Run these from `engine/` on a new machine. Install 7-Zip for FreePats. The script also recognizes Windows 7-Zip from WSL.
+
+```sh
+uv run python scripts/restore_free_samples.py restore --acoustic
+uv run python scripts/restore_free_samples.py verify --acoustic
+```
+
+Use `--provider VCSL`, `--provider VSCO-2-CE` or `--provider FreePats` for a subset. For an offline move copy `studio-shared/sample-library/acoustic/` including the original archive, then verify. Refresh the browser after a restore. Incomplete instruments stay hidden until all their files match the [receipt](research/data/acoustic-2026-12-26.json).
 
 ## Find and audition sounds
 
