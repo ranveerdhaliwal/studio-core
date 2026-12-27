@@ -1,0 +1,196 @@
+{
+  "date": "2026-12-26",
+  "status": "downloaded candidates, hardware untested",
+  "releases": [
+    {
+      "name": "SLOOP",
+      "role": "Four tracks, custom kits and performance effects",
+      "version": "v2.8.5",
+      "page": "https://github.com/isod89/sloop-fm1/releases/tag/v2.8.5",
+      "files": [
+        {
+          "name": "sloop-2.8.5.fwsc",
+          "url": "https://github.com/isod89/sloop-fm1/releases/download/v2.8.5/sloop-2.8.5.fwsc",
+          "sha256": "b0446effb840740a3aa5c386ce004e79334e4f833d48d82a9eb5edbfde92ae67",
+          "bytes": 610076,
+          "downloads": 29625,
+          "verified": "GitHub release SHA-256 and size"
+        },
+        {
+          "name": "sloop-editor-2.8.5.html",
+          "url": "https://github.com/isod89/sloop-fm1/releases/download/v2.8.5/sloop-editor-2.8.5.html",
+          "sha256": "25fe6043084b6d6bdd0529699e2b8cf6f4ba186f7d04801c2564882dabb76f03",
+          "bytes": 966079,
+          "downloads": 1044,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "JIANT FM",
+      "version": "V10.9.62",
+      "page": "https://juanjiant-bit.github.io/JIANT/webapp/installer/",
+      "role": "Morph sounds and perform evolving patterns",
+      "files": [
+        {
+          "name": "jiant-V10.9.62.fwsc",
+          "url": "https://juanjiant-bit.github.io/JIANT/firmware/felucca-V10.9.62.fwsc",
+          "sha256": "9c7aa515f31c63c7b8057b44fb003018a8d697780dbbbf21ca7f5a8ef21b4a0e",
+          "bytes": 717908,
+          "verified": "Public FM-1_909 installer manifest and local SHA-256, no published digest"
+        }
+      ]
+    },
+    {
+      "name": "Melodee",
+      "role": "Synth workstation with patterns and USB audio",
+      "version": "v1.6.1",
+      "page": "https://github.com/keremimo/melodee/releases/tag/v1.6.1",
+      "files": [
+        {
+          "name": "melodee-1.6.1.fwsc",
+          "url": "https://github.com/keremimo/melodee/releases/download/v1.6.1/melodee-1.6.1.fwsc",
+          "sha256": "8555dc54670a9e39b352e228cf5fb5ecc877fc2b702f19631f155dd85e58ba66",
+          "bytes": 668948,
+          "downloads": 17715,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "Clipper",
+      "role": "Chop samples and perform loops",
+      "version": "v1.3.1",
+      "page": "https://github.com/isod89/clipper-fm1/releases/tag/v1.3.1",
+      "files": [
+        {
+          "name": "clipper-1.3.1.fwsc",
+          "url": "https://github.com/isod89/clipper-fm1/releases/download/v1.3.1/clipper-1.3.1.fwsc",
+          "sha256": "b29d53498a7bc40eb6d8409270b15b53576a6d116c2839217ac6210bf96e752a",
+          "bytes": 610105,
+          "downloads": 9885,
+          "verified": "GitHub release SHA-256 and size"
+        },
+        {
+          "name": "clipper-editor-1.3.1.html",
+          "url": "https://github.com/isod89/clipper-fm1/releases/download/v1.3.1/clipper-editor-1.3.1.html",
+          "sha256": "e3ac84d7d082ea4c87d62d4e33e8018247cf3661c2d19d2a78579f8d295cf6d9",
+          "bytes": 861370,
+          "downloads": 105,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "FMini-1",
+      "role": "Analog-style leads and bass",
+      "version": "v2.6.0",
+      "page": "https://github.com/ruppert/fmini-1/releases/tag/v2.6.0",
+      "files": [
+        {
+          "name": "fmini-1-fm1-2.6.0.fwsc",
+          "url": "https://github.com/ruppert/fmini-1/releases/download/v2.6.0/fmini-1-fm1-2.6.0.fwsc",
+          "sha256": "625f315af1dcc78ee4251c1626a31b967667c4f396f1bcca454c570930979cf4",
+          "bytes": 610220,
+          "downloads": 6904,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "Hortator",
+      "role": "Drum machine and live fills",
+      "version": "drum-v1.0.1",
+      "page": "https://github.com/DeadActive/hortator/releases/tag/drum-v1.0.1",
+      "files": [
+        {
+          "name": "hortator-1.0.1.fwsc",
+          "url": "https://github.com/DeadActive/hortator/releases/download/drum-v1.0.1/hortator-1.0.1.fwsc",
+          "sha256": "ac81af292e035ee0c4b8b7ab3a78b942e4f03deee31ae213a2613c743cd9110f",
+          "bytes": 609649,
+          "downloads": 4815,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "Felucca",
+      "role": "Multi-engine synth and sequencer",
+      "version": "v1.8.6",
+      "page": "https://github.com/hugelton/Felucca/releases/tag/v1.8.6",
+      "files": [
+        {
+          "name": "felucca-1.8.6.fwsc",
+          "url": "https://github.com/hugelton/Felucca/releases/download/v1.8.6/felucca-1.8.6.fwsc",
+          "sha256": "65e71cbb4c46e25f49673ab093e4f774cecce0b7f864b77b6a7f3f3f9765afd7",
+          "bytes": 612216,
+          "downloads": 3487,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "Skiff",
+      "role": "Six-track groovebox",
+      "version": "v2.8",
+      "page": "https://github.com/illuminus5/skiff/releases/tag/v2.8",
+      "files": [
+        {
+          "name": "skiff-2.8.fwsc",
+          "url": "https://github.com/illuminus5/skiff/releases/download/v2.8/skiff-2.8.fwsc",
+          "sha256": "a1823a4dc42b130fb7b29272fc093610a21dca7dead790c1bfa387c8852a1d8e",
+          "bytes": 610471,
+          "downloads": 3164,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "OberVave",
+      "role": "Polyphonic analog-style synth",
+      "version": "v4.0",
+      "page": "https://github.com/zvenson/obervave/releases/tag/v4.0",
+      "files": [
+        {
+          "name": "obervave-4.0.fwsc",
+          "url": "https://github.com/zvenson/obervave/releases/download/v4.0/obervave-4.0.fwsc",
+          "sha256": "17724f28fec093f7a21a126a535b46126c6e090ed98a0b8bc83751493201f6a3",
+          "bytes": 612280,
+          "downloads": 1100,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "Phreak",
+      "role": "Six tracks with custom samples",
+      "version": "v1.9",
+      "page": "https://github.com/dagnazty/phreak-fm1/releases/tag/v1.9",
+      "files": [
+        {
+          "name": "phreak-1.9.fwsc",
+          "url": "https://github.com/dagnazty/phreak-fm1/releases/download/v1.9/phreak-1.9.fwsc",
+          "sha256": "0a8e9205b2c52071a0adb9884d99d4ffea8dede5eb1bc0b013e52e5e40c68674",
+          "bytes": 470788,
+          "downloads": 1027,
+          "verified": "GitHub release SHA-256 and size"
+        }
+      ]
+    },
+    {
+      "name": "M-VAVE factory",
+      "version": "V16",
+      "role": "Recovery image for M-UPGRADE",
+      "page": "https://www.m-vave.com/download",
+      "files": [
+        {
+          "name": "stock-V16/FM-1.fwsc",
+          "bytes": 718196,
+          "url": "https://yms-file-store.oss-cn-hongkong.aliyuncs.com/software/firmware/FM-1.fwsc",
+          "sha256": "d017fb65e70aca97ee29d944470c3515a74581df5c0576bf70de917c7b2b61d5",
+          "verified": "Manufacturer V16 release notes, matches JIANT installer stock SHA-256"
+        }
+      ]
+    }
+  ]
+}

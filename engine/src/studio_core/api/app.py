@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from studio_core import __version__
+from studio_core.api.desk_api import router as desk_router
 from studio_core.api.routes import router
 from studio_core.config import get_settings
 from studio_core.jobs import JobStore
@@ -30,6 +31,9 @@ def create_app() -> FastAPI:
         openapi_url="/api/openapi.json",
     )
     app.include_router(router, prefix="/api")
+
+    app.include_router(desk_router, prefix="/api")
+    app.mount("/api/desk/ui", StaticFiles(directory=Path(__file__).with_name("desk")), name="desk")
 
     if PANEL_DIST.is_dir():
         app.mount("/", StaticFiles(directory=str(PANEL_DIST), html=True), name="panel")

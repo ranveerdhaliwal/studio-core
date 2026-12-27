@@ -29,3 +29,6 @@ Thumbs.db
 
 # Latest listening mixes (local audio, like studio-shared)
 /review/
+
+# Local conversation attachments
+.codex-attachments/

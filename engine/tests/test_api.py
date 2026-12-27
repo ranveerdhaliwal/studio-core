@@ -71,6 +71,25 @@ def test_get_source(client: TestClient):
     assert resp.json()["source_id"] == "detail_src"
 
 
+def test_media_serves_only_registered_audio_inside_library(client: TestClient, tmp_path):
+    from studio_core.library import add_asset
+    from studio_core.models import AssetKind
+
+    root = get_settings().studio_shared_root
+    inside = root / "audio" / "mix.wav"
+    inside.write_bytes(b"RIFFsample")
+    manifest = add_asset(SourceManifest(source_id="mix"), AssetKind.AUDIO, inside)
+    outside = tmp_path / "outside.wav"
+    outside.write_bytes(b"outside")
+    add_asset(manifest, AssetKind.STEM, outside)
+    endpoint = "/api/sources/mix/media"
+    response = client.get(endpoint, params={"asset": str(inside), "download": True})
+    assert response.content == b"RIFFsample"
+    assert "attachment" in response.headers["content-disposition"]
+    for path in [outside, root / "unregistered.wav"]:
+        assert client.get(endpoint, params={"asset": str(path)}).status_code == 404
+
+
 def test_pattern_endpoint(client: TestClient):
     resp = client.post("/api/pattern", json={
         "bpm": 120,

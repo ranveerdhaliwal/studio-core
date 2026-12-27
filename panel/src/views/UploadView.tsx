@@ -37,6 +37,7 @@ export function UploadView({ onSourceSelect }: { onSourceSelect: (id: string) =>
   return (
     <section>
       <h2>Upload</h2>
+      <p><a href="/api/extractor">Extract audio from a YouTube link</a></p>
       <div
         className={`dropzone ${dragging ? "drag-over" : ""}`}
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}

@@ -47,7 +47,7 @@ class Kit:
     sfz_path: Path | None = None
 
 
-def detect_root_midi(y: np.ndarray, sr: int) -> tuple[int | None, bool]:
+def detect_root_midi(y: np.ndarray, sr: int, *, low_note: str = "C2") -> tuple[int | None, bool]:
     """Estimate the root MIDI note of a (roughly monophonic) chop via pYIN.
 
     Returns (midi_note, detected). detected=False when no clear pitch was found.
@@ -55,7 +55,8 @@ def detect_root_midi(y: np.ndarray, sr: int) -> tuple[int | None, bool]:
     try:
         f0, voiced_flag, _ = librosa.pyin(
             y,
-            fmin=float(librosa.note_to_hz("C2")),
+            fmin=float(librosa.note_to_hz(low_note)),
+            frame_length=4096 if low_note == "C1" else 2048,
             fmax=float(librosa.note_to_hz("C7")),
             sr=sr,
         )

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sample desk · Music studio</title>
+    <link rel="stylesheet" href="/api/desk/ui/style.css" />
+    <script type="module" src="/api/desk/ui/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 36" width="36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#fd602e" />
+          <path
+            d="M8 16v5m5-11v16m5-20v24m5-18v12m5-9v6"
+            stroke="#fff"
+            stroke-width="2.7"
+            stroke-linecap="round"
+          /></svg
+        >Sample desk
+      </div>
+      <nav>
+        <button data-page="studio" class="active">Studio</button
+        ><button data-page="mixer">Stems</button
+        ><button data-page="export">Export &amp; FM-1</button>
+      </nav>
+      <button id="import" class="primary">+ Add audio</button>
+    </header>
+    <main>
+      <section id="studio">
+        <aside>
+          <div class="line">
+            <h2>Sound library</h2>
+            <span id="count"></span>
+          </div>
+          <input
+            id="search"
+            type="search"
+            placeholder="Search sounds or BPM"
+            aria-label="Search sounds or BPM"
+          />
+          <div class="line">
+            <select id="provider" aria-label="Source">
+              <option value="">All sources</option></select
+            ><select id="kind" aria-label="Category">
+              <option value="">All types</option>
+            </select>
+          </div>
+          <div id="sounds"></div>
+        </aside>
+        <div class="workspace">
+          <article class="editor">
+            <div class="line">
+              <div class="clipTitle">
+                <small id="origin">Sample editor</small>
+                <h1 id="title">Select a sound</h1>
+              </div>
+              <div class="group">
+                <a id="original">Original</a
+                ><button id="save" class="primary">Save cut</button>
+              </div>
+            </div>
+            <div
+              class="wavebox"
+              title="Drag across the waveform to trim. Zoom in for detailed cuts."
+            >
+              <canvas
+                id="wave"
+                aria-label="Drag across the waveform to select a region"
+              ></canvas>
+              <div id="cursor" hidden></div>
+            </div>
+            <div class="line transport">
+              <div class="group">
+                <button id="play" class="dark">▶ Play</button
+                ><button id="loop" aria-pressed="false">↻ Loop</button>
+              </div>
+              <div class="group">
+                <label
+                  >In
+                  <input id="start" type="number" min="0" step="0.001" /></label
+                ><label
+                  >Out
+                  <input id="end" type="number" min="0" step="0.001" /></label
+                ><span id="length"></span>
+              </div>
+              <div class="group">
+                <button id="zoom">Zoom</button><button id="reset">Full</button>
+              </div>
+            </div>
+          </article>
+          <article>
+            <div class="line">
+              <h2>Instrument</h2>
+              <div class="group">
+                <label
+                  >Root
+                  <select id="root"></select></label
+                ><label
+                  >Tune
+                  <input
+                    type="number"
+                    min="-100"
+                    max="100"
+                    value="0"
+                    id="cents"
+                    aria-label="Tune cents"
+                  />
+                  ¢</label
+                ><button id="detect">Detect note</button
+                ><button id="octDown" aria-label="Lower octave">−</button
+                ><span id="range"></span
+                ><button id="octUp" aria-label="Higher octave">+</button>
+              </div>
+            </div>
+            <div id="keys" aria-label="37-key instrument"></div>
+            <div class="line hint">
+              <span id="pitchHint"
+                >Play the selection with A W S E D F T G Y H U J K</span
+              ><button class="plain" id="midi">Connect MIDI</button>
+            </div>
+          </article>
+          <article>
+            <div class="line">
+              <h2>Pad kit</h2>
+              <div class="group">
+                <select id="kits" aria-label="Load pad kit">
+                  <option value="">Current kit</option></select
+                ><button id="store">Save kit</button
+                ><button id="bankA" aria-pressed="true">A</button
+                ><button id="bankB" aria-pressed="false">B</button>
+              </div>
+            </div>
+            <div id="pads"></div>
+            <div class="line hint">
+              <span
+                >Drag a sound onto a pad, or select a pad and assign your
+                cut.</span
+              >
+              <div class="group">
+                <button id="clear">Clear</button
+                ><button id="assign">Assign to pad 1</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+      <section id="mixer" hidden>
+        <article>
+          <div class="line">
+            <h1>Stem explorer</h1>
+            <select id="songs" aria-label="Song">
+              <option value="">Choose a song</option>
+            </select>
+          </div>
+          <div class="line">
+            <div class="group">
+              <button class="dark" id="mixPlay">▶ Play</button
+              ><button id="rewind">Rewind</button
+              ><button id="mixReset">Reset mix</button>
+            </div>
+            <span id="clock">0:00</span>
+          </div>
+          <div id="mixerRows"></div>
+          <p id="mixStatus" role="status">
+            Choose a song to load its waveforms.
+          </p>
+        </article>
+      </section>
+      <section id="export" hidden>
+        <h1>Export your sounds</h1>
+        <div class="exports">
+          <article>
+            <h2>DAW kit</h2>
+            <p id="dawSummary"></p>
+            <label
+              ><input type="checkbox" id="includeTone" checked /> Include
+              current instrument</label
+            >
+            <p>
+              Numbered WAVs for Live or FL, SFZ maps for keys and pads, and a
+              REAPER project with individual audio tracks.
+            </p>
+            <button data-target="daw" class="dark">Download DAW kit</button>
+          </article>
+          <article>
+            <h2>SLOOP drum kit</h2>
+            <p id="capacity"></p>
+            <p>
+              In the SLOOP editor, choose Drum kit → Open ZIP. Start with an
+              empty kit and check the lanes before sending to a user slot.
+            </p>
+            <button data-target="sloop" class="dark">Download drum ZIP</button>
+          </article>
+          <article>
+            <h2>SLOOP instrument</h2>
+            <p id="toneSummary"></p>
+            <p>
+              Import this mono WAV on the Samples page. Check the root note,
+              then choose a free user slot.
+            </p>
+            <button data-target="instrument" class="dark">
+              Download tone WAV
+            </button>
+          </article>
+        </div>
+        <label
+          ><input type="checkbox" id="fit" /> Fit tails to one SLOOP slot by
+          shortening and fading long sounds in the FM-1 copy</label
+        >
+        <article class="firm">
+          <div class="line">
+            <h2>FM-1 firmware shelf</h2>
+            <a
+              href="https://sloppyloops.io/hub/m-vave/fm-1/sloop"
+              target="_blank"
+              rel="noopener"
+              >Try SLOOP online ↗</a
+            >
+          </div>
+          <p>
+            Start with SLOOP. Check the device revision and save a backup in the
+            current editor before switching. These files download to your
+            computer. Each project has its own installation guide.
+          </p>
+          <div class="group links">
+            <a href="/api/desk/starter">Starter kit ZIP · fits one slot</a
+            ><a
+              href="https://isod89.github.io/sloop-fm1/webapp/installer/"
+              target="_blank"
+              rel="noopener"
+              >SLOOP installer</a
+            ><a
+              href="https://isod89.github.io/sloop-fm1/webapp/editor/"
+              target="_blank"
+              rel="noopener"
+              >Online editor</a
+            ><a
+              href="https://www.m-vave.com/download"
+              target="_blank"
+              rel="noopener"
+              >M-UPGRADE for factory restore</a
+            >
+          </div>
+          <div id="firmware"></div>
+        </article>
+      </section>
+    </main>
+    <dialog id="add">
+      <form id="extract">
+        <div class="line">
+          <h2>Add audio</h2>
+          <button type="button" id="close">Close</button>
+        </div>
+        <label
+          >YouTube video link<input
+            type="url"
+            id="url"
+            placeholder="https://www.youtube.com/watch?v=…"
+        /></label>
+        <div class="or">or</div>
+        <label
+          >Local audio file<input
+            type="file"
+            id="local"
+            accept="audio/*,.wav,.aif,.aiff,.flac"
+        /></label>
+        <label
+          ><input id="stems" type="checkbox" checked /> Separate stems</label
+        >
+        <button class="primary" id="submit">Import audio</button>
+      </form>
+    </dialog>
+    <div id="job" role="status" hidden></div>
+    <div id="notice" role="status" hidden></div>
+  </body>
+</html>

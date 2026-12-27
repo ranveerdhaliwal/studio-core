@@ -6,12 +6,13 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, UploadFile
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
 from studio_core import __version__
 from studio_core.config import get_settings
 from studio_core.jobs import JobStore
-from studio_core.library import load_manifest, shared_path, validate_path_component
+from studio_core.library import load_manifest, resolve_asset_path, shared_path, validate_path_component
 from studio_core.logging import get_logger
 from studio_core.models import (
     AnalysisResult,
@@ -91,6 +92,35 @@ def get_source(source_id: str) -> SourceInfo:
         asset_count=len(manifest.assets),
         assets=manifest.assets,
     )
+
+
+@router.get("/extractor", include_in_schema=False)
+def extractor() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("extractor.html"), media_type="text/html")
+
+
+@router.get("/sources/{source_id}/media")
+def source_media(source_id: str, asset: str, download: bool = False) -> FileResponse:
+    path = source_audio_path(source_id, asset)
+    return FileResponse(path, filename=path.name, content_disposition_type=(
+        "attachment" if download else "inline"
+    ))
+
+
+def source_audio_path(source_id: str, asset: str) -> Path:
+    source = get_source(source_id)
+    record = next((item for item in source.assets if str(item.path) == asset), None)
+    if record is None or record.kind not in {"source", "audio", "stem"}:
+        raise HTTPException(404, detail="Audio file not found")
+    settings = get_settings()
+    path = resolve_asset_path(record.path, settings).resolve()
+    if (
+        not path.is_relative_to(settings.studio_shared_root.resolve())
+        or path.suffix.lower() not in {".mp3", ".wav", ".m4a", ".webm", ".flac", ".ogg"}
+        or not path.is_file()
+    ):
+        raise HTTPException(404, detail="Audio file not found")
+    return path
 
 
 @router.get("/sources")
