@@ -38,15 +38,18 @@ def test_transfer_snapshot(tmp_path, monkeypatch):
     (shared / "manifests").mkdir(parents=True)
     (shared / "demo.wav").write_bytes(b"sound")
     (shared / ".env").write_bytes(b"secret")
+    (shared / "keys").mkdir()
+    (shared / "keys/note.wav").write_bytes(b"note")
     (tmp_path / "docs").mkdir()
     (tmp_path / "docs/MAC_LIVE.md").write_text("test")
     song = shared / "manifests/test.json"
     song.write_text(
         json.dumps(
             dict(
-                original_path=str(shared / "demo.wav"),
+                original_path="/old/downloads/demo.wav",
                 assets=[
-                    dict(path=str(shared / "demo.wav")),
+                    dict(path=str(shared / "demo.wav"), kind="source"),
+                    dict(path="studio-shared/keys"),
                     dict(path="studio-shared/missing.wav"),
                 ],
             )
@@ -58,10 +61,14 @@ def test_transfer_snapshot(tmp_path, monkeypatch):
     assert not any(".env" in s for s in info["sha256"])
     with ZipFile(archive) as z:
         doc = json.loads(z.read("Sample Desk/engine/studio-shared/manifests/test.json"))
-        assert doc["assets"] == [dict(path="studio-shared/demo.wav")]
+        assert doc["original_path"] == "studio-shared/demo.wav"
+        assert doc["assets"] == [
+            dict(path="studio-shared/demo.wav", kind="source"),
+            dict(path="studio-shared/keys"),
+        ]
         assert len(json.loads(z.read("Sample Desk/Unavailable.json"))) == 1
         assert z.getinfo("Sample Desk/Open Sample Desk.command").external_attr >> 16 & 0o111
-    assert len(json.loads(song.read_text())["assets"]) == 2
+    assert len(json.loads(song.read_text())["assets"]) == 3
     assert component_key("Décay") == component_key("DE\u0301CAY")
     with pytest.raises(ValueError):
         component_key("bad:name")

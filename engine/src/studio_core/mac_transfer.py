@@ -97,7 +97,13 @@ def build(repo, shared, archive):
             for item in code.infolist():
                 if not item.is_dir():
                     add(item.filename, code.read(item), item.filename.endswith(".command"))
-        for file in files(shared):
+        workspace = list(files(shared))
+        included = set()
+        for source_file in workspace:
+            item = Path("studio-shared") / source_file.relative_to(shared)
+            included.add(item)
+            included.update(item.parents)
+        for file in workspace:
             rel = file.relative_to(shared).as_posix()
             data = file
             if rel.startswith("manifests/") and file.suffix == ".json":
@@ -113,14 +119,18 @@ def build(repo, shared, archive):
                 present = []
                 for asset in doc["assets"]:
                     relpath = Path(asset["path"])
-                    if (
-                        relpath.parts[:1] == ("studio-shared",)
-                        and (shared / Path(*relpath.parts[1:])).is_file()
-                    ):
+                    if relpath in included and relpath.parts[:1] == ("studio-shared",):
                         present.append(asset)
                     else:
                         unavailable.append({"manifest": rel, "asset": asset})
                 doc["assets"] = present
+                if Path(doc["original_path"]) not in included:
+                    # Older imports retain the downloader's absolute path even
+                    # though the engine has its own copy of the source.
+                    local = next((a for a in present if a.get("kind") == "source"), None)
+                    if local is None:
+                        raise ValueError(f"No portable original recording for {rel}")
+                    doc["original_path"] = local["path"]
                 data = json.dumps(doc, indent=2).encode()
             add("engine/studio-shared/" + rel, data)
         if unavailable:
