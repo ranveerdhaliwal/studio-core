@@ -16,7 +16,9 @@ Use **Add audio** for a local recording or a video link. Choose **Separate stems
 
 For a normal four-stem mix, the app starts with drums, bass, vocals and other. To audition the finer split, mute Other and unmute Other instrumental and Backing vocals. The original full mix is also available to solo. Mixing the full song with its separated parts will double up the audio.
 
-## Moving sounds to Windows
+## Moving sounds to another machine
+
+See the [Mac and Live 12 guide](MAC_LIVE.md) for the complete transfer. Use **Save settings** and **Restore settings** on the export tab to move browser-only kit layouts and tuning separately.
 
 Open [Export & FM-1](http://127.0.0.1:8000/api/extractor#export). **Download DAW kit** makes a ZIP. Extract the whole folder to keep its relative paths intact. A starter example is at `engine/studio-shared/exports/Desk-starter-DAW.zip`.
 

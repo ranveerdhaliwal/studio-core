@@ -30,5 +30,8 @@ Thumbs.db
 # Latest listening mixes (local audio, like studio-shared)
 /review/
 
+# Private Mac workspace and audio transfer archives
+/transfer/
+
 # Local conversation attachments
 .codex-attachments/

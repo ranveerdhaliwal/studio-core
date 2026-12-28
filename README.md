@@ -2,7 +2,7 @@
 
 Sample Desk is a local browser studio for turning recordings into playable instruments and drum kits. Open a song, isolate a part, trim a sound, then play it with your computer keyboard or a USB MIDI controller. The Python engine also runs as a CLI and a local HTTP API.
 
-![Sample Desk showing the Spanish classical guitar, waveform editor and two banks of pads](docs/sample-desk.png)
+![Sample Desk showing the clean electric guitar, waveform editor and two banks of pads](docs/sample-desk.png)
 
 ## Try it locally
 
@@ -23,15 +23,33 @@ Open [Sample Desk](http://127.0.0.1:8000/api/extractor). The engine serves this 
 - **Explore stems.** Solo, mute and seek synchronized tracks. Keep the original mix muted while playing its separate parts.
 - **Export.** Download numbered WAVs for a DAW, SFZ keyboard and drum maps, a REAPER project or a compact SLOOP kit for the M-VAVE FM-1. The [workflow guide](docs/SAMPLE_DESK.md) covers MIDI mapping, backup and firmware compatibility.
 
-## Play 20 acoustic instruments
+## Play 109 pitched instruments and four pad kits
 
-From `engine/`, restore the free [acoustic collection](docs/SAMPLE_LIBRARY.md#play-the-acoustic-collection) once. The full bank downloads about 405 MB. For the guitar, install 7-Zip with `7z` or `7zz` on your path. You can also restore just the piano, percussion and other VCSL instruments using `--provider VCSL`.
+The [free bank](docs/SAMPLE_LIBRARY.md#play-the-acoustic-collection) includes 1,278 recordings. The 109 patches include separate playing techniques such as fingerstyle and picked electric bass. Restore once from `engine/`. The full download is about 1.81 GB. Install 7-Zip for FreePats guitar and bass archives, or select a smaller set with `--provider VCSL` or `--provider VSCO-2-CE`.
 
 ```sh
 uv run python scripts/restore_free_samples.py restore --acoustic
 ```
 
-Refresh Sample Desk and filter by **Acoustic**. Select **Spanish Classical Guitar** and try **A S D F G H J K**. Each key picks a nearby recorded note. Try **Steinway B** with and without **Shift** to hear the difference between lighter and firmer playing. **Instrument ZIP** saves a complete mapped instrument for an SFZ-compatible sampler. [View the CC0 sources and checksums](docs/research/projects/free-sample-sources.md#acoustic-instruments).
+Refresh and filter by **Pitched**. Try Jazz Electric Guitar with **A S D F G H J K**. Each key uses a nearby recording. Try Steinway B with and without **Shift** to hear the two playing strengths. **Instrument ZIP** exports the source WAVs and an SFZ map. [CC0 sources and checksums](docs/research/projects/free-sample-sources.md#instrument-expansion-and-mac-transfer)
+
+Pick **Acoustic Drums**, **Hand Percussion**, **Bells and Metal** or **Orchestral Hits** in the Pad kit menu. Use banks A and B for 16 hits. Try playing bass with the letters and drums with the numbers.
+
+![Hand Percussion with the cajon waveform and the first eight pads](docs/pad-kits.png)
+
+## Take the library to Ableton Live 12
+
+The [Mac transfer guide](docs/MAC_LIVE.md) covers first setup and how to move sounds into Live. From a clean checkout, run `uv run python scripts/prepare_mac.py` in `engine/` to build a verified private archive in `transfer/`. It includes the local workspace, review mixes, code, a Mac launcher and three folders for music production.
+
+| Folder | What to use in Live |
+| --- | --- |
+| Simpler | One level-matched C per installed instrument |
+| Drum Rack | Four numbered kits of 16 WAVs with the full bank installed |
+| Multisamples | Original recordings and SFZ maps for a compatible player |
+
+Use **Save settings** to move browser-only kits and tuning separately. Audio, local projects and the private transfer stay out of Git. Mac hardware and Live testing are pending.
+
+![DAW export, browser settings backup and FM-1 tools](docs/desk-export.png)
 
 ## Optional setup
 

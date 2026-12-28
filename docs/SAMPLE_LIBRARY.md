@@ -1,16 +1,17 @@
 # Free sample library and keyboard kits
 
-Updated 2026-12-26. **No paid sample subscriptions.** Prefer anonymous downloads;
+Updated 2026-12-27. **No paid sample subscriptions.** Prefer anonymous downloads;
 do not create accounts or submit an email to obtain packs unless requested.
 The agent runs these commands; the user chooses sounds by listening.
 
 ## Play the acoustic collection
 
-The **Acoustic** filter in [Sample Desk](http://127.0.0.1:8000/api/extractor#studio) groups 259 WAVs into 20 instruments. These are selected ranges of real instruments. Near the extremes the player stretches the closest recording. Long notes end when the recording ends.
+The **Pitched** filter in [Sample Desk](http://127.0.0.1:8000/api/extractor#studio) groups 1,214 WAVs into 109 patches. The remaining 64 recordings are in **Percussion**. Use the kit menu for the four included kits. Search by kit or instrument name. The [expansion receipt](research/data/acoustic-expansion-2026-12-27.json) extends the initial selection with electric bass, clean and jazz guitars, upright and FM pianos, harpsichords, organs, thumb pianos and orchestral playing techniques. These are selected ranges of real instruments. Near the extremes the player stretches the closest recording. Long notes end when the recording ends.
 
 | Try | Instruments |
 | --- | --- |
-| Keys and resonant percussion | Steinway B, Marimba, Vibraphone, Balafon, Tanzanian Kalimba |
+| Electric instruments | Picked Electric Bass, Fingerstyle Electric Bass, Jazz Electric Guitar, Clean Electric Guitar, TX81Z FM Piano |
+| Keys and resonant percussion | Kawai Grand, Knight Upright, Steinway B, Marimba, Vibraphone, Balafon, Tanzanian Kalimba |
 | Plucked sounds | Spanish Classical Guitar, Concert Harp, Folk Harp, Dan Tranh, Plucked Double Bass, Plucked Violas |
 | Bowed strings | Cello Section, Violin Section |
 | Winds and brass | Tenor Sax, Clarinet, Flute, Alto Recorder, Harmonica, Trumpet, French Horn |

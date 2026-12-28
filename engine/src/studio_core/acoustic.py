@@ -64,9 +64,19 @@ def _recording(base: Path, row: dict) -> Path | None:
     return None
 
 
+def receipts(base: Path) -> dict:
+    data = json.loads(base.read_text())
+    expansion = base.with_name("acoustic-expansion-2026-12-27.json")
+    if base.name == "acoustic-2026-12-26.json" and expansion.is_file():
+        extra = json.loads(expansion.read_text())
+        for key in ("downloads", "extractions"):
+            data[key].extend(extra[key])
+    return data
+
+
 @lru_cache(maxsize=1)
 def _notes(receipt: Path, modified: int) -> dict:
-    data = json.loads(receipt.read_text())
+    data = receipts(receipt)
     return {r["sha256"]: r for r in data["downloads"] + data["extractions"] if "instrument" in r}
 
 
@@ -83,7 +93,7 @@ def index(directory: Path) -> dict:
     base = directory / "acoustic"
     if not base.is_dir() or base.is_symlink() or not RECEIPT.is_file():
         return {}
-    data = json.loads(RECEIPT.read_text())
+    data = receipts(RECEIPT)
     groups = defaultdict(list)
     for row in data["downloads"] + data["extractions"]:
         if "instrument" in row:
@@ -110,13 +120,15 @@ def index(directory: Path) -> dict:
                 path=files[key]["path"],
                 source=demo["provider"],
                 name=name,
-                kind="Acoustic",
+                kind="Percussion" if "kit" in demo else "Acoustic",
+                kit=demo.get("kit"),
+                pad=demo.get("pad"),
                 bpm=None,
                 duration=demo["duration"],
                 root=demo["root"],
                 zones=mapping,
                 recordings=len(notes),
-                page=data["sources"][demo["provider"]]["page"],
+                page=demo.get("page") or data["sources"][demo["provider"]]["page"],
             )
     return entries
 

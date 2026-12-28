@@ -5,6 +5,25 @@ sounds, no paid subscriptions; download small selections without accounts where
 possible, and turn a sound from an existing song into a keyboard test. This is a
 broad living directory, not an exhaustive inventory of the internet.
 
+## Instrument expansion and Mac transfer
+
+Received and reviewed 2026-12-27. The [expansion ledger](../data/acoustic-expansion-2026-12-27.json) stores exact download URLs, sizes, member paths, mapped note or pad, release or Git object IDs and SHA-256 checksums. Each row belongs to the following tested selections. These counts describe patches, including separate playing techniques and registers.
+
+| Source and use | Verification, local test and decision |
+| --- | --- |
+| [VCSL](https://github.com/sgossner/VCSL) keys, winds, traditional instruments and percussion | CC0 at `7f9e4b50cf48d03092cbcb8091c77bc67cd81409`. Tested and adopted 561 additional WAVs, 46 pitched patches and 64 pad hits. |
+| [VSCO 2 CE](https://github.com/sgossner/VSCO-2-CE) orchestral techniques | CC0 at `52ceb8232052f43e60090dbdccc6eff7d0252ac2`. Tested and adopted 407 additional WAVs across 39 patches. |
+| [FreePats electric bass](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-bass.html) finger and pick | Publisher CC0, Yamaha RBX 2019-09-30. Tested and adopted 25 WAVs using the original SFZ root assignments. |
+| [FreePats electric guitar](https://freepats.zenvoid.org/ElectricGuitar/clean-electric-guitar.html) clean and jazz | Publisher CC0, FSBS bridge small 2026-08-07. Tested and adopted 26 WAVs. Using one-shot playback without the publisher’s sustain loops. |
+
+Git blobs matched the pinned trees. Checked finite PCM data and spectral peaks, adjusted octave labels on six patches, and verified the combined bank of 1,278 WAVs plus five archives against hashes. Played every patch and all four pad banks of 16 hits in headless Chromium. Settings export and restore passed a round trip. Musical preferences, timbre, individual tuning by ear and controller response remain pending.
+
+Reviewed on 2026-12-27 for Live 12 on macOS. These are compatibility references, not local Live tests.
+
+- [Live 12 instruments](https://www.ableton.com/en/live-manual/12/live-instrument-reference/), [Racks](https://www.ableton.com/en/manual/instrument-drum-and-effect-racks/), [sample formats](https://help.ableton.com/hc/en-us/articles/115001134410-Supported-sample-formats), [browser](https://www.ableton.com/en/live-manual/12/working-with-the-browser/) and [stem import](https://help.ableton.com/hc/en-us/articles/360000843404-Importing-and-exporting-stems). Adopt WAV folders for Simpler, Drum Rack and aligned stems. Tested local WAV preparation and private archive checks. Live and Mac testing pending.
+- [Plogue sforzando](https://www.plogue.com/products/sforzando.html) is a candidate for mapped SFZ playback on Apple silicon. No installer downloaded. Test with the Mac later.
+- [Live licensing](https://help.ableton.com/hc/en-us/articles/17233184171036-Rent-to-own-FAQ) and [editions](https://www.ableton.com/en/live/compare-editions) reviewed for context. No purchase, plan selection or installation.
+
 ## Acoustic instruments
 
 Received and reviewed 2026-12-26 for natural, playable sounds without accounts or subscriptions. **Tested and adopted** as an optional bank. The [machine-readable ledger](../data/acoustic-2026-12-26.json) records every selected HTTPS download, Git tree and license URL, upstream commit and blob IDs, archive members, byte sizes, SHA-256 values, key centers, playback gain and tuning. The statuses below apply to the listed selections only.

@@ -4,6 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
+from studio_core.acoustic import receipts
 from studio_core.sample_library import sync_library
 
 
@@ -23,7 +24,7 @@ def main():
     library = engine / get_settings().studio_shared_root / "sample-library"
     if args.acoustic:
         snapshot = args.snapshot or "2026-12-26"
-        receipt = json.loads((args.receipts / f"acoustic-{snapshot}.json").read_text())
+        receipt = receipts(args.receipts / f"acoustic-{snapshot}.json")
         downloads, extractions = receipt["downloads"], receipt["extractions"]
         default = library / "acoustic"
     else:

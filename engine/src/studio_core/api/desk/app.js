@@ -98,7 +98,7 @@ function renderLibrary() {
     (s) =>
       (!$("provider").value || $("provider").value === s.source) &&
       (!$("kind").value || $("kind").value === s.kind) &&
-      [s.name, soundLabel(s), s.source, s.bpm, s.kind]
+      [s.name, soundLabel(s), s.source, s.bpm, s.kind, s.kit]
         .join(" ")
         .toLowerCase()
         .includes(query),
@@ -118,7 +118,7 @@ function renderLibrary() {
         sound.source +
           " · " +
           (sound.zones
-            ? sound.recordings + " recordings"
+            ? sound.kit || sound.recordings + " recordings"
             : sound.duration.toFixed(2) + "s"),
       ),
     );
@@ -144,7 +144,7 @@ async function refresh() {
     const value = menu.value;
     menu.length = 1;
     for (const v of [...new Set(sounds.map((s) => s[prop]))].sort())
-      menu.add(new Option(v, v));
+      menu.add(new Option(v === "Acoustic" ? "Pitched" : v, v));
     menu.value = value;
   }
   renderLibrary();
@@ -327,7 +327,14 @@ for (let i = 0; i <= 127; i++) $("root").add(new Option(noteName(i), i));
 function setRoot(note) {
   root = note;
   $("root").value = note;
-  bottom = Math.min(84, Math.max(0, 12 * Math.floor(note / 12) - 12));
+  // Keep the letter keys near the recorded range, especially for low basses.
+  const low = current?.zones
+    ? Math.min(...current.zones.map((z) => z.root)) + note - current.root
+    : 0;
+  bottom = Math.min(
+    84,
+    Math.max(0, 12 * Math.floor(note / 12) - 12, 12 * Math.round(low / 12)),
+  );
   keyboard();
 }
 $("root").onchange = () => setRoot(Number($("root").value));
@@ -374,8 +381,10 @@ function isInstrument() {
 
 function hint() {
   $("pitchHint").textContent = isInstrument()
-    ? current.recordings +
-      " recordings · A–K to play · Hold Shift for soft notes"
+    ? current.kit
+      ? current.kit + " · Pad " + current.pad + " · A–K shifts the pitch"
+      : current.recordings +
+        " recordings · A–K to play · Hold Shift for soft notes"
     : current?.zones
       ? "Playing a single cut · Full restores all recordings"
       : "Play with A W S E D F T G Y H U J K · 1–8 trigger pads";
@@ -482,6 +491,7 @@ function choose(index) {
     pad.classList.toggle("selected", +pad.dataset.pad === index);
 }
 function assign(index, id) {
+  $("kits").value = "";
   pads[index] = id;
   localStorage.setItem("desk-pads", JSON.stringify(pads));
   renderPads();
@@ -495,7 +505,10 @@ async function hit(index, velocity = 1) {
   const node = $("pad" + index);
   node?.classList.add("pressed");
   setTimeout(() => node?.classList.remove("pressed"), 130);
-  playBuffer(await sample(id), { level: velocity });
+  const hitZone = soundById(id)?.zones?.find((z) => z.id === id);
+  playBuffer(await sample(id), {
+    level: velocity * 10 ** ((hitZone?.gain ?? 0) / 20),
+  });
 }
 function renderPads() {
   $("pads").replaceChildren();
@@ -579,7 +592,7 @@ $("kits").onchange = () => {
   pads = kits[$("kits").value].slice();
   localStorage.setItem("desk-pads", JSON.stringify(pads));
   switchBank(0);
-  $("kits").value = "";
+  $("kits").blur();
 };
 
 window.addEventListener("keydown", (e) => {
@@ -710,6 +723,86 @@ async function releases() {
   }
 }
 
+// Only these Sample Desk preferences are portable. Audio travels in the workspace.
+$("backupDesk").onclick = () => {
+  const tuning = {};
+  for (const item of sounds) {
+    const value = localStorage.getItem("desk-tuning-" + item.id);
+    if (value) tuning[item.id] = JSON.parse(value);
+  }
+  const snapshot = {
+    version: 1,
+    pads,
+    kits: JSON.parse(localStorage.getItem("desk-kits") || "{}"),
+    tuning,
+  };
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" }),
+  );
+  link.download = "Sample Desk settings.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$("restoreDesk").onclick = () => $("deskFile").click();
+$("deskFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    if (file.size > 2_000_000) throw new Error("Settings file is too large.");
+    const data = JSON.parse(await file.text());
+    const validPads = (row) =>
+      Array.isArray(row) &&
+      row.length === 16 &&
+      row.every(
+        (id) => id === null || (typeof id === "string" && id.length <= 255),
+      );
+    const record = (obj) =>
+      obj && typeof obj === "object" && !Array.isArray(obj);
+    if (
+      data?.version !== 1 ||
+      !validPads(data.pads) ||
+      !record(data.kits) ||
+      !Object.values(data.kits).every(validPads) ||
+      !record(data.tuning) ||
+      !Object.values(data.tuning).every(
+        (t) =>
+          Number.isInteger(t?.root) &&
+          t.root >= 0 &&
+          t.root <= 127 &&
+          Number.isFinite(t.cents) &&
+          Math.abs(t.cents) <= 100,
+      )
+    )
+      throw new Error("Invalid Sample Desk settings.");
+    if (
+      !confirm(
+        "Restore pads and merge named kits and tuning? Matching settings will be replaced.",
+      )
+    )
+      return;
+    const merged = {
+      ...JSON.parse(localStorage.getItem("desk-kits") || "{}"),
+      ...data.kits,
+    };
+    localStorage.setItem("desk-kits", JSON.stringify(merged));
+    localStorage.setItem("desk-pads", JSON.stringify(data.pads));
+    for (const [id, t] of Object.entries(data.tuning)) {
+      if (soundById(id))
+        localStorage.setItem("desk-tuning-" + id, JSON.stringify(t));
+    }
+    kits = { ...kits, ...merged };
+    pads = data.pads;
+    kitMenu();
+    switchBank(0);
+    if (current && !current.sourceId) await selectSound(current);
+    notice("Restored settings. Missing pads need the matching audio files.");
+  } catch (error) {
+    notice(error.message, true);
+  }
+};
+
 initMixer(openStem);
 importAudio(page);
 releases();
@@ -732,7 +825,14 @@ const starter = [
   "03_bass-drum__025_forte_bass-drum-mallet",
   "06_agogo-bells__025_mezzo-forte_struck-singly",
 ];
+const presetKits = {};
+for (const sound of sounds) {
+  if (!sound.kit) continue;
+  presetKits[sound.kit] ??= Array(16).fill(null);
+  presetKits[sound.kit][sound.pad - 1] = sound.id;
+}
 kits = {
+  ...presetKits,
   "Starter pads": starter.map(
     (name) => sounds.find((s) => s.name === name)?.id || null,
   ),
@@ -740,7 +840,10 @@ kits = {
 };
 pads =
   JSON.parse(localStorage.getItem("desk-pads") || "null") ||
-  kits["Starter pads"].slice();
+  (kits["Starter pads"].some(Boolean)
+    ? kits["Starter pads"]
+    : (kits["Acoustic Drums"] ?? kits["Starter pads"])
+  ).slice();
 kitMenu();
 renderPads();
 keyboard();

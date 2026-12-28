@@ -52,11 +52,11 @@ def root() -> Path:
     return get_settings().studio_shared_root.resolve()
 
 
-def sample_index() -> dict[str, dict]:
+def sample_index(*, include_acoustic: bool = True) -> dict[str, dict]:
     directory = root() / "sample-library"
     starter = directory / "free-starter"
     catalog = starter / "catalog.json"
-    entries = acoustic.index(directory)
+    entries = acoustic.index(directory) if include_acoustic else {}
     if catalog.is_file():
         for item in json.loads(catalog.read_text(encoding="utf-8")):
             path = (starter / item["original"]).resolve()
@@ -116,7 +116,9 @@ def wav(y: np.ndarray, rate: int) -> bytes:
 
 @router.get("/samples/{key}")
 def sample_audio(key: str, download: bool = False) -> Response:
-    path = acoustic.recording(root() / "sample-library", key) or lookup(sample_index(), key)
+    path = acoustic.recording(root() / "sample-library", key) or lookup(
+        sample_index(include_acoustic=False), key
+    )
     if not download and path.suffix.lower() in {".aiff", ".aif"}:
         return Response(wav(*sf.read(path, dtype="float32")), media_type="audio/wav")
     return FileResponse(path, filename=path.name if download else None)
