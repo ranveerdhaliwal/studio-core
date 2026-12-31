@@ -1,27 +1,27 @@
 import { useState } from "react";
 import { api } from "../api/client";
 import { JobStatus } from "../components/JobStatus";
-import { useJobPoller } from "../hooks/useJobPoller";
+import { useJobSubmission } from "../hooks/useJobSubmission";
 
 export function GenerateView() {
   const [prompt, setPrompt] = useState("");
   const [duration, setDuration] = useState(8);
-  const [jobId, setJobId] = useState<string | null>(null);
-  const { data: job } = useJobPoller(jobId);
+  const { data: jobId, isError: failed, isPending: submitting, mutate } = useJobSubmission();
 
-  const doGenerate = async () => {
+
+  const doGenerate = () => {
     if (!prompt.trim()) return;
-    const res = await api.generate(prompt, duration);
-    setJobId(res.job_id);
+    if (submitting) return;
+    mutate(() => api.generate(prompt, duration));
   };
 
   return (
-    <section>
+    <section data-testid="generate-view">
       <h2>Generate</h2>
       <p className="muted">Text prompt → audio loop via ACE-Step (ComfyUI).</p>
 
       <div className="form-row">
-        <input
+        <input data-testid="generate-view-prompt"
           className="input"
           type="text"
           placeholder="warm rhodes loop, 80 bpm"
@@ -34,7 +34,7 @@ export function GenerateView() {
       <div className="form-row">
         <label>
           Duration (s):
-          <input
+          <input data-testid="generate-view-duration"
             className="input input-sm"
             type="number"
             min={1}
@@ -43,12 +43,13 @@ export function GenerateView() {
             onChange={(e) => setDuration(Number(e.target.value))}
           />
         </label>
-        <button className="btn" onClick={doGenerate} disabled={!prompt.trim()}>
+        <button data-testid="generate-view-do-generate" className="btn" onClick={doGenerate} disabled={submitting || !prompt.trim()}>
           Generate
         </button>
       </div>
 
-      <JobStatus job={job} />
+      {failed && <p role="alert">Job submission unconfirmed. Check the job list before retrying.</p>}
+      <JobStatus jobId={jobId} />
     </section>
   );
 }
