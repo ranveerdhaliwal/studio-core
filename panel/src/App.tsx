@@ -27,7 +27,7 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div data-testid="app" className="app">
       <header>
         <div className="header-row">
           <h1>studio-core</h1>
@@ -42,7 +42,7 @@ export default function App() {
 
       <nav>
         {TABS.map((t) => (
-          <button
+          <button data-testid="app-set-tab"
             key={t}
             className={`tab ${tab === t ? "active" : ""}`}
             onClick={() => setTab(t)}

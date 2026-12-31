@@ -88,10 +88,15 @@ export const api = {
   ingest: async (file: File, force = false) => {
     const form = new FormData();
     form.append("file", file);
-    return request<{ job_id: string; source_id: string }>(
+    const result = await request<{ job_id: string; source_id: string }>(
       `/ingest?force=${force}`,
       { method: "POST", body: form },
     );
+    if (!result || typeof result.job_id !== "string" || !result.job_id.trim() ||
+        typeof result.source_id !== "string" || !result.source_id.trim()) {
+      throw new Error("Missing upload receipt");
+    }
+    return result;
   },
 
   separate: (source_id: string, force = false) =>
@@ -129,7 +134,7 @@ export const api = {
       body: JSON.stringify({ input_path, model_name }),
     }),
 
-  getJob: (id: string) => request<JobRecord>(`/jobs/${id}`),
+  getJob: (id: string) => request<JobRecord>(`/jobs/${encodeURIComponent(id)}`),
 
   listJobs: () => request<JobRecord[]>("/jobs"),
 };

@@ -1,13 +1,12 @@
-import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type AssetRecord } from "../api/client";
 import { JobStatus } from "../components/JobStatus";
-import { useJobPoller } from "../hooks/useJobPoller";
+import { useJobSubmission } from "../hooks/useJobSubmission";
 
 export function StemsView({ sourceId }: { sourceId: string | null }) {
-  const [jobId, setJobId] = useState<string | null>(null);
+  const { data: jobId, isError: failed, isPending: submitting, mutate } = useJobSubmission();
+
   const queryClient = useQueryClient();
-  const { data: job } = useJobPoller(jobId);
 
   const { data: source } = useQuery({
     queryKey: ["source", sourceId],
@@ -18,16 +17,17 @@ export function StemsView({ sourceId }: { sourceId: string | null }) {
 
   const stems = source?.assets.filter((a: AssetRecord) => a.kind === "stem") ?? [];
 
-  const doSeparate = async () => {
+  const doSeparate = () => {
     if (!sourceId) return;
-    const res = await api.separate(sourceId);
-    setJobId(res.job_id);
-    queryClient.invalidateQueries({ queryKey: ["source", sourceId] });
+    if (submitting) return;
+    mutate(() => api.separate(sourceId), {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: ["source", sourceId] }),
+    });
   };
 
   if (!sourceId) {
     return (
-      <section>
+      <section data-testid="stems-view">
         <h2>Stems</h2>
         <p className="muted">Select a source from the Upload tab first.</p>
       </section>
@@ -35,13 +35,14 @@ export function StemsView({ sourceId }: { sourceId: string | null }) {
   }
 
   return (
-    <section>
+    <section data-testid="stems-view">
       <h2>Stems — {sourceId}</h2>
-      <button className="btn" onClick={doSeparate}>
+      <button data-testid="stems-view-do-separate" className="btn" disabled={submitting} onClick={doSeparate}>
         Separate into stems
       </button>
 
-      <JobStatus job={job} />
+      {failed && <p role="alert">Job submission unconfirmed. Check the job list before retrying.</p>}
+      <JobStatus jobId={jobId} />
 
       {stems.length > 0 && (
         <ul className="asset-list">

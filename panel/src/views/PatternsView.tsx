@@ -55,41 +55,41 @@ export function PatternsView() {
   };
 
   return (
-    <section>
+    <section data-testid="patterns-view">
       <h2>Patterns</h2>
       <p className="muted">Build a MIDI drum/bass groove.</p>
 
       <div className="form-row">
         <label>
           BPM:
-          <input className="input input-sm" type="number" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} />
+          <input data-testid="patterns-view-bpm" className="input input-sm" type="number" value={bpm} onChange={(e) => setBpm(Number(e.target.value))} />
         </label>
         <label>
           Bars:
-          <input className="input input-sm" type="number" min={1} max={16} value={bars} onChange={(e) => setBars(Number(e.target.value))} />
+          <input data-testid="patterns-view-bars" className="input input-sm" type="number" min={1} max={16} value={bars} onChange={(e) => setBars(Number(e.target.value))} />
         </label>
       </div>
 
       <div className="form-row">
         <label>
           Kick:
-          <input className="input" placeholder="1,5,9,13" value={kick} onChange={(e) => setKick(e.target.value)} />
+          <input data-testid="patterns-view-kick" className="input" placeholder="1,5,9,13" value={kick} onChange={(e) => setKick(e.target.value)} />
         </label>
       </div>
       <div className="form-row">
         <label>
           Snare:
-          <input className="input" placeholder="5,13" value={snare} onChange={(e) => setSnare(e.target.value)} />
+          <input data-testid="patterns-view-snare" className="input" placeholder="5,13" value={snare} onChange={(e) => setSnare(e.target.value)} />
         </label>
       </div>
       <div className="form-row">
         <label>
           Hi-hat:
-          <input className="input" placeholder="16th or 3,7,11,15" value={hihat} onChange={(e) => setHihat(e.target.value)} />
+          <input data-testid="patterns-view-hihat" className="input" placeholder="16th or 3,7,11,15" value={hihat} onChange={(e) => setHihat(e.target.value)} />
         </label>
       </div>
 
-      <button className="btn" onClick={doPattern}>
+      <button data-testid="patterns-view-do-pattern" className="btn" onClick={doPattern}>
         Build Pattern
       </button>
 
