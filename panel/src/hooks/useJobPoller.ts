@@ -10,13 +10,10 @@ export function useJobPoller(jobId: string | null) {
     queryKey: ["job", jobId],
     queryFn: async () => {
       if (!jobId) throw new Error("Missing job");
-      const job = await api.getJob(jobId);
-      if (job.job_id !== jobId || !["pending", "running", "completed", "failed"].includes(job.status)) {
-        throw new Error("Unexpected job response");
-      }
-      return job;
+      return api.getJob(jobId);
     },
     retry: 2,
+    refetchOnWindowFocus: false,
     enabled: !!jobId,
     refetchInterval: (query) => {
       if (query.state.status === "error") return false;

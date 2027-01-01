@@ -4,6 +4,10 @@
   line-height: 1.55;
   color: #e0e0e0;
   background: #0e0e10;
+  --target: 2.75rem;
+  --inline: 0.5rem;
+  --panel: 0.75rem;
+  --field: 1rem;
   --accent: #7c5cfc;
   --accent-hover: #6a4ae8;
   --surface: #1a1a1e;
@@ -61,7 +65,7 @@ header h1 {
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem;
+  gap: var(--inline);
   margin: 1.5rem 0 1rem;
   border-bottom: 1px solid var(--border);
   padding-bottom: 0;
@@ -85,8 +89,19 @@ nav {
 }
 
 /* ---- Buttons ---- */
+button, .input {
+  min-block-size: var(--target);
+  min-inline-size: var(--target);
+}
+.job-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--inline);
+  margin-block-start: var(--inline);
+}
+a { color: var(--info); }
 .btn {
-  padding: 0.5rem 1.2rem;
+  padding: 0.5rem var(--field);
   border: none;
   border-radius: 6px;
   background: var(--accent);
@@ -118,7 +133,7 @@ nav {
 
 .form-row {
   display: flex;
-  gap: 0.75rem;
+  gap: var(--field);
   align-items: center;
   margin-bottom: 0.75rem;
   flex-wrap: wrap;
@@ -160,13 +175,13 @@ nav {
 .source-btn {
   width: 100%;
   text-align: left;
-  padding: 0.6rem 0.9rem;
+  padding: var(--panel) var(--field);
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--surface);
   color: #e0e0e0;
   cursor: pointer;
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--inline);
   transition: border-color 0.15s;
 }
 .source-btn:hover { border-color: var(--accent); }
@@ -181,11 +196,11 @@ nav {
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: 0.6rem 0.9rem;
+  padding: var(--panel) var(--field);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
-  margin-bottom: 0.4rem;
+  margin-bottom: var(--inline);
 }
 .asset-kind {
   font-size: 0.75rem;
@@ -204,7 +219,7 @@ nav {
 
 /* ---- Job status ---- */
 .job-status {
-  padding: 0.6rem 0.9rem;
+  padding: var(--panel);
   background: var(--surface);
   border-radius: 6px;
   margin: 0.75rem 0;
@@ -217,12 +232,12 @@ nav {
 .job-error {
   color: var(--danger);
   font-size: 0.85rem;
-  margin: 0.4rem 0 0;
+  margin: var(--inline) 0 0;
 }
 .job-result {
   font-size: 0.8rem;
   color: var(--muted);
-  margin: 0.4rem 0 0;
+  margin: var(--inline) 0 0;
   white-space: pre-wrap;
 }
 
@@ -231,7 +246,7 @@ nav {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.6rem 0.9rem;
+  padding: var(--panel) var(--field);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -270,5 +285,6 @@ section h3 {
 }
 
 .form-row label, .input { min-width: 0; max-width: 100%; }
+.input.input-sm { max-width: 6rem; }
 [role="alert"] { color: #ffb4ab; }
 button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
