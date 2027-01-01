@@ -14,7 +14,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>("Upload");
   const [selectedSource, setSelectedSource] = useState<string | null>(null);
 
-  const { data: health } = useQuery({
+  const { data: health, isError: offline } = useQuery({
     queryKey: ["health"],
     queryFn: api.health,
     refetchInterval: 10000,
@@ -31,9 +31,14 @@ export default function App() {
       <header>
         <div className="header-row">
           <h1>studio-core</h1>
-          <span className={`status-dot ${health ? "online" : "offline"}`} />
+          <span
+            data-testid="engine-status"
+            role="img"
+            aria-label={health && !offline ? "Engine online" : "Engine unavailable"}
+            className={`status-dot ${health && !offline ? "online" : "offline"}`}
+          />
         </div>
-        {health && (
+        {health && !offline && (
           <p className="muted">
             v{health.version} — {health.shared_root}
           </p>
@@ -42,7 +47,9 @@ export default function App() {
 
       <nav>
         {TABS.map((t) => (
-          <button data-testid="app-set-tab"
+          <button
+            data-testid="app-set-tab"
+            aria-pressed={tab === t}
             key={t}
             className={`tab ${tab === t ? "active" : ""}`}
             onClick={() => setTab(t)}
@@ -53,11 +60,21 @@ export default function App() {
       </nav>
 
       <main>
-        {tab === "Upload" && <UploadView onSourceSelect={onSourceSelect} />}
-        {tab === "Stems" && <StemsView sourceId={selectedSource} />}
-        {tab === "Generate" && <GenerateView />}
-        {tab === "Timbre" && <TimbreView />}
-        {tab === "Patterns" && <PatternsView />}
+        <div hidden={tab !== "Upload"}>
+          <UploadView onSourceSelect={onSourceSelect} />
+        </div>
+        <div hidden={tab !== "Stems"}>
+          <StemsView sourceId={selectedSource} />
+        </div>
+        <div hidden={tab !== "Generate"}>
+          <GenerateView />
+        </div>
+        <div hidden={tab !== "Timbre"}>
+          <TimbreView />
+        </div>
+        <div hidden={tab !== "Patterns"}>
+          <PatternsView />
+        </div>
       </main>
     </div>
   );

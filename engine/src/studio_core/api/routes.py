@@ -12,7 +12,7 @@ from pydantic import BaseModel
 from studio_core import __version__
 from studio_core.config import get_settings
 from studio_core.jobs import JobStore
-from studio_core.library import load_manifest, resolve_asset_path, shared_path, validate_path_component
+from studio_core.library import load_manifest, resolve_asset_path, validate_path_component
 from studio_core.logging import get_logger
 from studio_core.models import (
     AnalysisResult,
@@ -153,21 +153,15 @@ class IngestResponse(BaseModel):
 
 
 @router.post("/ingest", response_model=IngestResponse)
-async def ingest_upload(
+def ingest_upload(
     file: UploadFile,
     background_tasks: BackgroundTasks,
     force: bool = False,
 ) -> IngestResponse:
-    settings = get_settings()
+    from studio_core.api.uploads import save_upload
     from studio_core.library import source_id_from_path
 
-    # Save upload to sources/
-    filename = Path(file.filename or "upload.wav").name
-    validate_path_component(filename, label="upload filename")
-    upload_path = shared_path("sources", filename, settings)
-    with upload_path.open("wb") as destination:
-        while chunk := await file.read(1024 * 1024):
-            destination.write(chunk)
+    upload_path = save_upload(file)
 
     sid = source_id_from_path(upload_path)
     job = _make_job("ingest", {"path": str(upload_path), "source_id": sid, "force": force})

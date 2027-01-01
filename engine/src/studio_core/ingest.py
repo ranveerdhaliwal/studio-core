@@ -45,7 +45,7 @@ def ingest(
 
     # Copy original to sources/
     src_dest = shared_path("sources", file_path.name, settings)
-    if not src_dest.exists() or force:
+    if not src_dest.exists() or (force and not src_dest.samefile(file_path)):
         import shutil
         shutil.copy2(file_path, src_dest)
         logger.info("Copied source to %s", src_dest)

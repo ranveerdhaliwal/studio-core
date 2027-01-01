@@ -1,7 +1,38 @@
 # Panel checks
 
-Use Node 22.22 or later in panel. Run npm ci, npm test and npm run build. The API client owns the multipart boundary. Keep stable data-testid selectors on component roots and named controls. The reference patterns adapted here are boundary validation and recoverable errors from Code Foundations 0.1.0. No external checkout is needed.
+The React panel lives at the engine root after a build. Sample Desk at `/api/extractor` is a separate UI. The panel adapts the boundary validation and error recovery patterns from Code Foundations 0.1.0. It builds independently.
 
-In a disposable browser session stub the local endpoints. Reject a fixture upload with 503, check the alert, select the same file again and return a matching job receipt. Check the final result and all tabs at phone and desktop sizes. A refused status check should offer a fresh read without submitting the job again. Never use private audio in tests.
+## Verify the panel
 
-The separate engine suite needs its dev extras and an existing ComfyUI installation for path checks. Set COMFYUI_ROOT when the installation is outside the default sibling location.
+Use Node 22.22 or later. From `panel/` run the following.
+
+```sh
+npm ci
+npm test
+npm run build
+npx playwright install chromium  # only if this browser revision is absent
+npm run test:browser
+```
+
+The browser suite serves the production build on loopback with the Vite development proxy disabled. It intercepts API calls, rejects unexpected endpoints and closes the browser and server after testing. Rebuild after source edits. Never point these tests at a personal library, generation server or paid service.
+
+- Keep the multipart boundary browser-owned. A rejected upload must allow a fresh selection of the same file. An incomplete receipt must never start polling.
+- Check both a refused source list and a refused source detail. Keep separation disabled until the correct source has loaded. Recover by retrying the read.
+- A failed status request is different from a failed job. **Check again** reads the original job without another POST. **Stop tracking** leaves the worker running. Confirm active jobs retain their source when switching tabs and sources. Reloading the whole page clears browser tracking.
+- Use stable `data-testid` values for component roots, controls and state changes. Scope shared selectors to their view and use accessible names for tabs. Exercise keyboard focus, long IDs, 200% text and 320, 390, 639, 640, 768, 1023, 1024 and 1360 CSS pixel widths. Expected gutters inside the centered shell are 16, 24 and 32 px. Controls target at least 44 px.
+- The pattern request test inspects JSON. The browser suite never renders a real track.
+
+## Verify the engine
+
+From `engine/`, use the existing development environment with FFmpeg and ffprobe on PATH. For the path checks use the sibling ComfyUI installation or set `COMFYUI_ROOT` to the existing directory containing main.py and the ACE-Step blueprint. No running ComfyUI service is necessary.
+
+```sh
+.venv/bin/pytest -q
+.venv/bin/ruff check src tests
+```
+
+The upload tests use silent WAVs and temporary shared roots. Verify an identical retry, a forced normalization and a different recording under the same filename. The original bytes must survive. The upload handler stages files on the sources filesystem, checks for an audio stream and uses hard links to publish without replacing existing files. Use storage with hard-link support. Invalid fixtures must leave neither a source nor a job.
+
+For an end-to-end browser check, start a fresh engine on an unused loopback port with a temporary `STUDIO_SHARED_ROOT` set **before** app creation. Restrict writes to `/api/ingest`. Upload an unreadable fixture, a silent WAV, that same WAV again and a second length under the same name. Reload and confirm two sources, both normalized outputs and no browser errors. Stop only the disposable server.
+
+Record tested revisions and any integration limits in the local research ledger.

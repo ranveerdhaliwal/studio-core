@@ -4,7 +4,7 @@ Orientation for an AI agent (Cursor) picking up this repo. **Read this first**, 
 `docs/STATUS.md` and `docs/REMIX_WORKFLOW.md` for current intent/workflows.
 `PLAN.md` preserves the older roadmap.
 
-**Last updated:** 2026-11-04
+**Last updated:** 2026-12-31
 
 ---
 
@@ -314,6 +314,8 @@ Current remix status and source inventory supersede the original four-track snap
 | RAVE timbre models | ⏳ place `.ts` in `studio-shared/instruments/` |
 
 ### Tests
+
+For the React panel, follow [PANEL_QUALITY.md](docs/PANEL_QUALITY.md). Run the client tests, production build and isolated browser checks from `panel/`. Keep stable `data-testid` values and use disposable upload fixtures. Use the existing ComfyUI installation for engine path checks. Never start generation or access personal audio to verify the panel.
 
 ```bash
 cd engine
