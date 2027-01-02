@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api/client";
-import { JobStatus } from "../components/JobStatus";
+import { JobStatus, SubmissionError } from "../components/JobStatus";
 import { useJobSubmission } from "../hooks/useJobSubmission";
 
 export function GenerateView() {
@@ -57,15 +57,7 @@ export function GenerateView() {
         </button>
       </div>
 
-      {failed && (
-        <p role="alert" data-testid="generate-submission-error">
-          Job submission unconfirmed. Check{" "}
-          <a href="/api/jobs" target="_blank" rel="noreferrer" data-testid="generate-jobs">
-            recent jobs
-          </a>{" "}
-          before retrying.
-        </p>
-      )}
+      {failed && <SubmissionError view="generate" />}
       <JobStatus submission={submission} />
     </section>
   );

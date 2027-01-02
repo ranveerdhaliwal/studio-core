@@ -1,15 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
+import type { JobReceipt } from "../api/client";
 import { useJobPoller } from "./useJobPoller";
 
 export function useJobSubmission() {
   const mutation = useMutation({
-    mutationFn: async (submit: () => Promise<{ job_id: string }>) => {
-      const result = await submit();
-      if (!result || typeof result.job_id !== "string" || !result.job_id.trim()) {
-        throw new Error("Missing job receipt");
-      }
-      return result.job_id;
-    },
+    mutationFn: (submit: () => Promise<JobReceipt>) => submit(),
+    gcTime: 0,
     retry: false,
   });
   const poll = useJobPoller(mutation.data ?? null);

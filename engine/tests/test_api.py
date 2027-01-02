@@ -208,3 +208,45 @@ def test_app_creation_prunes_terminal_history(client: TestClient, monkeypatch):
     assert store.get(oldest.job_id) is None
     assert store.get(active.job_id).status is JobStatus.PENDING
     assert store.get(newest.job_id).status is JobStatus.FAILED
+
+
+@pytest.mark.parametrize("payload", [{"prompt": "   "}, {"prompt": "test", "duration": 0}])
+def test_invalid_generation_does_not_enqueue(client, monkeypatch, payload):
+    def unexpected(*args, **kwargs):
+        pytest.fail("Invalid requests should never enqueue a job")
+
+    monkeypatch.setattr("studio_core.api.routes._make_job", unexpected)
+    assert client.post("/api/generate", json=payload).status_code == 422
+
+
+@pytest.mark.parametrize("settings", [{"bpm": 0}, {"steps_per_beat": 0}, {"bars": -2}])
+def test_invalid_grid_is_rejected(client, settings):
+    payload = {"tracks": [{"instrument": "kick", "steps": [1]}], **settings}
+    assert client.post("/api/pattern", json=payload).status_code == 422
+
+
+def test_pattern_variations_preserve_previous_file(client):
+    from pathlib import Path
+
+    def create(step):
+        payload = {"tracks": [{"instrument": "kick", "steps": [step]}]}
+        return Path(client.post("/api/pattern", json=payload).json()["path"])
+
+    first = create(1)
+    original = first.read_bytes()
+    second = create(2)
+    assert first.read_bytes() == original
+    assert second.read_bytes() != original
+
+
+@pytest.mark.parametrize(
+    "track",
+    [
+        {"instrument": "kick", "steps": [0]},
+        {"instrument": "kick", "steps": [1], "velocity": 200},
+        {"instrument": "kick", "subdivision": "unsupported"},
+    ],
+)
+def test_invalid_pattern_never_publishes_midi(client, track):
+    assert client.post("/api/pattern", json={"tracks": [track]}).status_code == 422
+    assert not list((get_settings().studio_shared_root / "midi").iterdir())

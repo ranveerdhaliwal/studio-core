@@ -184,7 +184,8 @@ a { color: var(--info); }
   margin-bottom: var(--inline);
   transition: border-color 0.15s;
 }
-.source-btn:hover { border-color: var(--accent); }
+.source-btn:disabled { cursor: default; color: var(--muted); }
+.source-btn:hover:not(:disabled) { border-color: var(--accent); }
 
 /* ---- Asset list ---- */
 .asset-list {
@@ -194,6 +195,7 @@ a { color: var(--info); }
 }
 .asset-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
   padding: var(--panel) var(--field);
@@ -212,9 +214,8 @@ a { color: var(--info); }
 .asset-path {
   font-size: 0.8rem;
   color: var(--muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  flex: 1 1 12rem;
+  min-width: 0;
 }
 
 /* ---- Job status ---- */

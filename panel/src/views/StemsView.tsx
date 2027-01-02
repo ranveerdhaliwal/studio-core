@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type AssetRecord } from "../api/client";
-import { JobStatus } from "../components/JobStatus";
+import { JobStatus, SubmissionError } from "../components/JobStatus";
 import { useJobSubmission } from "../hooks/useJobSubmission";
 
-export function StemsView({ sourceId }: { sourceId: string | null }) {
+export function StemsView({ active, sourceId }: { active: boolean; sourceId: string | null }) {
   const [jobSource, setJobSource] = useState<string | null>(null);
   const submission = useJobSubmission();
   const { isError: failed, busy: submitting, mutate } = submission;
@@ -18,8 +18,11 @@ export function StemsView({ sourceId }: { sourceId: string | null }) {
     isFetching,
   } = useQuery({
     queryKey: ["source", sourceId],
-    queryFn: () => api.getSource(sourceId!),
-    enabled: !!sourceId,
+    queryFn: () => {
+      if (!sourceId) throw new Error("Missing source");
+      return api.getSource(sourceId);
+    },
+    enabled: active && !!sourceId,
     retry: false,
     refetchInterval: 3000,
   });
@@ -80,21 +83,13 @@ export function StemsView({ sourceId }: { sourceId: string | null }) {
           Separation in progress for {jobSource}
         </p>
       )}
-      {failed && jobSource === sourceId && (
-        <p role="alert" data-testid="stems-submission-error">
-          Job submission unconfirmed. Check{" "}
-          <a href="/api/jobs" target="_blank" rel="noreferrer" data-testid="stems-jobs">
-            recent jobs
-          </a>{" "}
-          before retrying.
-        </p>
-      )}
+      {failed && jobSource === sourceId && <SubmissionError view="stems" />}
       {(submitting || jobSource === sourceId) && <JobStatus submission={submission} />}
 
       {!isError && stems.length > 0 && (
         <ul data-testid="stem-assets" className="asset-list">
-          {stems.map((s: AssetRecord, i: number) => (
-            <li key={i} className="asset-card">
+          {stems.map((s: AssetRecord) => (
+            <li key={s.path} data-testid="stem-asset" className="asset-card">
               <span className="asset-kind">{String(s.meta.stem ?? "stem")}</span>
               <code className="asset-path">{s.path}</code>
             </li>

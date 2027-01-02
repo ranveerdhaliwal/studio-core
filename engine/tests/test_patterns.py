@@ -64,3 +64,10 @@ def test_generate_pattern_writes_file():
     path = generate_pattern(spec, output_name="test_pattern")
     assert path.is_file()
     assert path.suffix == ".mid"
+
+
+def test_32nd_subdivision_is_twice_as_fast_as_16th_on_default_grid():
+    spec = PatternSpec(bars=1, tracks=[TrackPattern(instrument="hihat", subdivision="32nd")])
+    notes = build_pattern(spec).instruments[0].notes
+    assert len(notes) == 32
+    assert notes[1].start == 0.0625

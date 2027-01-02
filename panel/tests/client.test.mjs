@@ -64,3 +64,50 @@ test("empty files never reach the API", async (t) => {
   await assert.rejects(api.ingest(new File([], "empty.wav")), /empty/i);
   assert.equal(fetch.mock.callCount(), 0);
 });
+
+test("malformed engine metadata cannot reach the React header", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    Response.json({ status: "ok", version: {}, shared_root: "/fixture" }),
+  );
+  await assert.rejects(api.health(), /health/i);
+});
+
+test("a duplicate source or malformed asset invalidates the entire refresh", async (t) => {
+  const a = { source_id: "a", asset_count: 0, assets: [], original_path: null };
+  let rows;
+  t.mock.method(globalThis, "fetch", async () => Response.json(rows));
+  for (rows of [
+    [a, a],
+    [{ ...a, original_path: {} }],
+    [{ ...a, asset_count: 1, assets: [{ kind: "stem", path: "fixture.wav", meta: { stem: {} } }] }],
+  ]) {
+    await assert.rejects(api.listSources(), /source/i);
+  }
+});
+
+test("job receipts must include a usable ID for every worker", async (t) => {
+  t.mock.method(globalThis, "fetch", async () => Response.json({ job_id: ".." }));
+  for (const submit of [
+    () => api.generate("fixture"),
+    () => api.separate("a"),
+    () => api.timbre("a", "b"),
+    () => api.transcribe("a"),
+  ]) {
+    await assert.rejects(submit(), /receipt/i);
+  }
+});
+
+test("analysis parameters preserve special characters", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url) => {
+    const params = new URL(url, "http://localhost").searchParams;
+    assert.deepEqual(
+      [...params],
+      [
+        ["source_id", "take & #2"],
+        ["stem", "a+b"],
+      ],
+    );
+    return Response.json({});
+  });
+  await api.analyze("take & #2", "a+b");
+});

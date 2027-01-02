@@ -4,8 +4,10 @@ Takes input audio + a pretrained instrument model → renders the performance
 in the target timbre. Output goes to instruments/ in the shared folder.
 """
 
+import hashlib
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from studio_core.config import get_settings
@@ -16,7 +18,7 @@ from studio_core.models import AssetKind, TimbreRequest
 logger = get_logger("timbre")
 
 
-def _find_rave_model(model_name: str) -> Path:
+def _find_rave_model(model_name: str, *, library_only: bool = False) -> Path:
     """Locate a pretrained RAVE model checkpoint by name.
 
     Searches:
@@ -27,21 +29,26 @@ def _find_rave_model(model_name: str) -> Path:
     settings = get_settings()
     instruments_dir = settings.studio_shared_root / "instruments"
 
+    def allowed(path: Path) -> bool:
+        return path.is_file() and (
+            not library_only or path.resolve().is_relative_to(instruments_dir.resolve())
+        )
+
     # Direct .ts file
     ts_file = instruments_dir / f"{model_name}.ts"
-    if ts_file.is_file():
+    if allowed(ts_file):
         return ts_file
 
     # Subfolder with .ts files
     sub = instruments_dir / model_name
     if sub.is_dir():
-        ts_files = list(sub.glob("*.ts"))
+        ts_files = sorted(p for p in sub.glob("*.ts") if allowed(p))
         if ts_files:
             return ts_files[0]
 
     # Exact path
     p = Path(model_name)
-    if p.is_file():
+    if not library_only and p.is_file():
         return p
 
     raise FileNotFoundError(
@@ -86,18 +93,19 @@ def _render_rave_subprocess(input_path: Path, model_path: Path, output_path: Pat
     uv = shutil.which("uv")
     engine_root = Path(__file__).resolve().parents[2]
 
-    script = f"""
+    script = """
+import sys
 import torch, librosa, soundfile as sf, numpy as np
-model = torch.jit.load("{model_path}")
+model = torch.jit.load(sys.argv[2])
 model.eval()
-y, sr = librosa.load("{input_path}", sr=44100, mono=True)
+y, sr = librosa.load(sys.argv[1], sr=44100, mono=True)
 t = torch.from_numpy(y).float().unsqueeze(0).unsqueeze(0)
 with torch.no_grad():
     z = model.encode(t)
     r = model.decode(z)
 out = r.squeeze().numpy()
 out = out / (np.abs(out).max() + 1e-8)
-sf.write("{output_path}", out, sr)
+sf.write(sys.argv[3], out, sr)
 print("ok")
 """
     if uv:
@@ -105,6 +113,7 @@ print("ok")
     else:
         cmd = [sys.executable, "-c", script]
 
+    cmd.extend([str(input_path), str(model_path.resolve()), str(output_path.resolve())])
     proc = subprocess.run(
         cmd,
         cwd=engine_root,
@@ -117,7 +126,7 @@ print("ok")
     logger.info("RAVE subprocess render → %s", output_path)
 
 
-def timbre_transfer(req: TimbreRequest, *, force: bool = False) -> Path:
+def timbre_transfer(req: TimbreRequest, *, force: bool = False, library_only: bool = False) -> Path:
     """Run timbre transfer: input audio × model → output in instruments/."""
     settings = get_settings()
     input_path = Path(req.input_path).resolve()
@@ -125,20 +134,29 @@ def timbre_transfer(req: TimbreRequest, *, force: bool = False) -> Path:
     if not input_path.is_file():
         raise FileNotFoundError(f"Input audio not found: {input_path}")
 
-    model_path = _find_rave_model(req.model_name)
-    out_name = f"timbre_{input_path.stem}_{req.model_name}.wav"
+    model_path = _find_rave_model(req.model_name, library_only=library_only)
+    # Two different recordings or model versions can share a display name.
+    fingerprint = hashlib.sha256()
+    for path in (input_path, model_path.resolve()):
+        stat = path.stat()
+        fingerprint.update(f"{path}:{stat.st_size}:{stat.st_mtime_ns}\0".encode())
+    tag = fingerprint.hexdigest()[:16]
+    label = f"{input_path.stem}_{Path(req.model_name).name}".encode()[:200].decode(errors="ignore")
+    out_name = f"timbre_{label}_{tag}.wav"
     output_path = shared_path("instruments", out_name, settings)
 
     if output_path.is_file() and not force:
         logger.info("Timbre output already exists: %s — skipping", output_path)
         return output_path
 
-    # Try direct import first, fall back to subprocess
-    try:
-        _render_rave(input_path, model_path, output_path)
-    except RuntimeError:
-        logger.info("Direct RAVE import failed, trying subprocess...")
-        _render_rave_subprocess(input_path, model_path, output_path)
+    with tempfile.TemporaryDirectory(dir=output_path.parent) as staging:
+        rendered = Path(staging) / "render.wav"
+        try:
+            _render_rave(input_path, model_path, rendered)
+        except RuntimeError:
+            logger.info("Direct RAVE import failed, trying subprocess...")
+            _render_rave_subprocess(input_path, model_path, rendered)
+        rendered.replace(output_path)
 
     if req.source_id:
         manifest = get_or_create_manifest(req.source_id, settings=settings)

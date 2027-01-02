@@ -5,7 +5,13 @@ import { JobStatus } from "../components/JobStatus";
 import { SourceList } from "../components/SourceList";
 import { useJobSubmission } from "../hooks/useJobSubmission";
 
-export function UploadView({ onSourceSelect }: { onSourceSelect: (id: string) => void }) {
+export function UploadView({
+  active,
+  onSourceSelect,
+}: {
+  active: boolean;
+  onSourceSelect: (id: string) => void;
+}) {
   const [dragging, setDragging] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const queryClient = useQueryClient();
@@ -22,7 +28,7 @@ export function UploadView({ onSourceSelect }: { onSourceSelect: (id: string) =>
     <section data-testid="upload-view">
       <h2>Upload</h2>
       <p>
-        <a data-testid="open-extractor" href="/api/extractor">
+        <a data-testid="open-extractor" href="/api/extractor" target="_blank" rel="noreferrer">
           Extract audio from a YouTube link
         </a>
       </p>
@@ -68,7 +74,7 @@ export function UploadView({ onSourceSelect }: { onSourceSelect: (id: string) =>
       <JobStatus submission={submission} />
 
       <h3>Sources</h3>
-      <SourceList onSelect={onSourceSelect} />
+      <SourceList active={active} onSelect={onSourceSelect} />
     </section>
   );
 }

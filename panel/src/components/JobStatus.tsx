@@ -9,14 +9,15 @@ const STATUS_COLORS = {
 
 export function JobStatus({ submission }: { submission: ReturnType<typeof useJobSubmission> }) {
   const { data: job, isError, refetch, isFetching } = submission.poll;
-  if (submission.isPending || (submission.data && !job && !isError)) {
+  const checkingAgain = isFetching && !job && submission.poll.errorUpdateCount > 0;
+  if (submission.isPending || (submission.data && !job && !isError && !checkingAgain)) {
     return (
       <p role="status" data-testid="job-pending">
         {submission.isPending ? "Submitting…" : "Job accepted. Checking status…"}
       </p>
     );
   }
-  if (isError) {
+  if (isError || checkingAgain) {
     return (
       <div role="alert" data-testid="job-error">
         Job status unavailable. Stopping checks will not cancel the job.
@@ -60,5 +61,17 @@ export function JobStatus({ submission }: { submission: ReturnType<typeof useJob
         </pre>
       )}
     </div>
+  );
+}
+
+export function SubmissionError({ view }: { view: "generate" | "stems" | "timbre" }) {
+  return (
+    <p role="alert" data-testid={`${view}-submission-error`}>
+      Job submission unconfirmed. Check{" "}
+      <a href="/api/jobs" target="_blank" rel="noreferrer" data-testid={`${view}-jobs`}>
+        recent jobs
+      </a>{" "}
+      before retrying.
+    </p>
   );
 }

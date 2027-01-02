@@ -1,6 +1,7 @@
 """MIDI pattern generation from a PatternSpec."""
 
 from pathlib import Path
+from uuid import uuid4
 
 import pretty_midi
 
@@ -35,48 +36,63 @@ def _note_name_to_midi(name: str) -> int:
     return pretty_midi.note_name_to_number(name)
 
 
-def _parse_subdivision(sub: str, steps_per_beat: int) -> list[int]:
-    """Convert '8th' / '16th' / 'quarter' to a list of steps hitting every N."""
-    sub = sub.lower().strip()
-    ratios = {
-        "quarter": steps_per_beat,
-        "4th": steps_per_beat,
-        "8th": max(1, steps_per_beat // 2),
-        "16th": max(1, steps_per_beat // 4),
-        "32nd": max(1, steps_per_beat // 8),
-    }
-    step_interval = ratios.get(sub)
-    if step_interval is None:
+def _subdivision_rate(sub: str) -> int:
+    """Hits per beat, independent of the resolution used for manual steps."""
+    rates = {"quarter": 1, "4th": 1, "8th": 2, "16th": 4, "32nd": 8}
+    rate = rates.get(sub.lower().strip())
+    if rate is None:
         raise ValueError(f"Unknown subdivision '{sub}' — use quarter/8th/16th/32nd")
-    return list(range(1, 999, step_interval))  # caller clips to total_steps
+    return rate
+
+
+def validate_pattern(spec: PatternSpec) -> None:
+    """Bound the panel's MIDI grid and expanded event count before allocation."""
+    beats = spec.bars * spec.beats_per_bar
+    grid = beats * spec.steps_per_beat
+    # Standard MIDI stores microseconds per quarter note in three bytes.
+    if (
+        not 4 <= spec.bpm <= 60_000_000
+        or min(spec.bars, spec.beats_per_bar, spec.steps_per_beat) < 1
+    ):
+        raise ValueError("Invalid MIDI tempo or grid")
+    if not spec.tracks or grid > 65536 or len(spec.tracks) > 256:
+        raise ValueError("Empty or oversized pattern")
+    events = 0
+    for track in spec.tracks:
+        if not track.instrument.strip() or not 1 <= track.velocity <= 127:
+            raise ValueError("Invalid instrument or velocity")
+        if track.subdivision:
+            events += beats * _subdivision_rate(track.subdivision)
+        else:
+            if not track.steps or any(step < 1 or step > grid for step in track.steps):
+                raise ValueError("Missing or invalid steps")
+            events += len(track.steps)
+        if events > 65536:
+            raise ValueError("Too many events")
 
 
 def build_pattern(spec: PatternSpec) -> pretty_midi.PrettyMIDI:
     """Build a PrettyMIDI object from a PatternSpec."""
-    total_steps = spec.bars * spec.beats_per_bar * spec.steps_per_beat
-    step_duration = 60.0 / spec.bpm / spec.steps_per_beat
+    beats = spec.bars * spec.beats_per_bar
 
     midi = pretty_midi.PrettyMIDI(initial_tempo=spec.bpm)
 
-    is_drums = any(t.instrument.lower() in GM_DRUM_MAP for t in spec.tracks)
-
-    if is_drums:
-        drum_inst = pretty_midi.Instrument(program=0, is_drum=True, name="Drums")
+    drum_inst = pretty_midi.Instrument(program=0, is_drum=True, name="Drums")
+    if any(t.instrument.lower() in GM_DRUM_MAP for t in spec.tracks):
         midi.instruments.append(drum_inst)
 
     for track in spec.tracks:
         is_drum_track = track.instrument.lower() in GM_DRUM_MAP
 
-        # Resolve steps
-        if track.subdivision:
-            steps = _parse_subdivision(track.subdivision, spec.steps_per_beat)
-            steps = [s for s in steps if s <= total_steps]
-        else:
-            steps = track.steps
+        rate = _subdivision_rate(track.subdivision) if track.subdivision else spec.steps_per_beat
+        total_steps = beats * rate
+        step_duration = 60.0 / spec.bpm / rate
+        length = 0.9 * min(step_duration, 60.0 / spec.bpm / spec.steps_per_beat)
+        steps = range(1, total_steps + 1) if track.subdivision else track.steps
 
         if is_drum_track:
             pitch = GM_DRUM_MAP[track.instrument.lower()]
-            inst = drum_inst  # type: ignore[possibly-undefined]
+            inst = drum_inst
         else:
             pitch = _note_name_to_midi(track.note)
             inst = pretty_midi.Instrument(program=0, is_drum=False, name=track.instrument)
@@ -86,7 +102,7 @@ def build_pattern(spec: PatternSpec) -> pretty_midi.PrettyMIDI:
             if step < 1 or step > total_steps:
                 continue
             start = (step - 1) * step_duration
-            end = start + step_duration * 0.9
+            end = start + length
             note = pretty_midi.Note(
                 velocity=track.velocity,
                 pitch=pitch,
@@ -107,7 +123,7 @@ def generate_pattern(
     settings = get_settings()
     midi = build_pattern(spec)
 
-    name = output_name or f"pattern_{int(spec.bpm)}bpm_{spec.bars}bar"
+    name = output_name or f"pattern_{int(spec.bpm)}bpm_{spec.bars}bar_{uuid4().hex[:12]}"
     midi_path = shared_path("midi", f"{name}.mid", settings)
     midi.write(str(midi_path))
 
@@ -115,6 +131,9 @@ def generate_pattern(
     duration = midi.get_end_time()
     logger.info(
         "Pattern → %s (%d notes, %.1fs, %.0f BPM)",
-        midi_path, total_notes, duration, spec.bpm,
+        midi_path,
+        total_notes,
+        duration,
+        spec.bpm,
     )
     return midi_path

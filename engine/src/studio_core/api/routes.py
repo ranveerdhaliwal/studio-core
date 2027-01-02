@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from math import isfinite
 from pathlib import Path
 from typing import Any
 
@@ -328,8 +329,13 @@ def analyze_endpoint(source_id: str, stem: str | None = None) -> AnalysisResult:
 
 @router.post("/pattern", response_model=dict)
 def pattern_endpoint(spec: PatternSpec) -> dict:
-    from studio_core.patterns import generate_pattern
-    path = generate_pattern(spec)
+    from studio_core.patterns import generate_pattern, validate_pattern
+
+    try:
+        validate_pattern(spec)
+        path = generate_pattern(spec)
+    except (ValueError, OverflowError, KeyError) as exc:
+        raise HTTPException(422, "Invalid MIDI pattern") from exc
     return {"path": str(path)}
 
 
@@ -342,6 +348,8 @@ def generate_endpoint(
     req: GenerateRequest,
     background_tasks: BackgroundTasks,
 ) -> dict:
+    if not req.prompt.strip() or not isfinite(req.duration) or req.duration <= 0:
+        raise HTTPException(422, "Provide a prompt and a positive duration")
     job = _make_job("generate", req.model_dump())
 
     def _run() -> None:
@@ -373,6 +381,12 @@ def timbre_endpoint(
     req: TimbreRequestAPI,
     background_tasks: BackgroundTasks,
 ) -> dict:
+    try:
+        validate_path_component(req.model_name.strip(), label="model name")
+    except ValueError as exc:
+        raise HTTPException(422, "Choose a model by name from instruments") from exc
+    if not req.input_path.strip():
+        raise HTTPException(422, "Choose input audio")
     job = _make_job("timbre", req.model_dump())
 
     def _run() -> None:
@@ -384,7 +398,7 @@ def timbre_endpoint(
                 model_name=req.model_name,
                 source_id=req.source_id,
             )
-            path = timbre_transfer(tr, force=req.force)
+            path = timbre_transfer(tr, force=req.force, library_only=True)
             _finish_job(job.job_id, result={"path": str(path)})
         except Exception as exc:
             _finish_job(job.job_id, error=str(exc))

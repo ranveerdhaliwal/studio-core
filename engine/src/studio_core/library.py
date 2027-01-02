@@ -2,10 +2,11 @@
 
 import hashlib
 import json
+import os
 import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO, Callable
 
 from studio_core.config import SHARED_SUBDIRS, Settings, get_settings
 from studio_core.logging import get_logger
@@ -27,6 +28,37 @@ def ensure_shared_layout(settings: Settings | None = None) -> list[Path]:
             created.append(sub)
             logger.info("Created %s", sub)
     return created
+
+
+def store_original(
+    stream_in: BinaryIO, destination: Path, *, inspect: Callable[[Path], None] | None = None
+) -> Path:
+    """Stage and publish a complete original without replacing an earlier recording."""
+    with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
+        path = Path(staging) / destination.name
+        digest = hashlib.sha256()
+        with path.open("wb") as stream:
+            while chunk := stream_in.read(1024 * 1024):
+                stream.write(chunk)
+                digest.update(chunk)
+        if inspect is not None:
+            inspect(path)
+        alternate = destination.with_name(
+            f"{destination.stem}-{digest.hexdigest()[:16]}{destination.suffix}"
+        )
+        for candidate in (destination, alternate):
+            try:
+                # A same-filesystem link publishes atomically without clobbering
+                # a concurrent upload. Removing the staged link is safe.
+                os.link(path, candidate)
+            except FileExistsError:
+                if candidate.is_symlink() or not candidate.is_file():
+                    continue
+                with candidate.open("rb") as previous:
+                    if hashlib.file_digest(previous, "sha256").digest() != digest.digest():
+                        continue
+            return candidate
+    raise FileExistsError("Name already in use. Rename the file and retry.")
 
 
 def manifest_path(source_id: str, settings: Settings | None = None) -> Path:
@@ -55,7 +87,7 @@ def save_manifest(manifest: SourceManifest, settings: Settings | None = None) ->
             mode="w",
             encoding="utf-8",
             dir=path.parent,
-            prefix=f".{path.name}.",
+            prefix=".manifest-",
             suffix=".tmp",
             delete=False,
         ) as handle:

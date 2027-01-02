@@ -1,8 +1,10 @@
 const API = "/api";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const timeout = AbortSignal.timeout(init?.method === "POST" ? 300_000 : 15_000);
   const res = await fetch(`${API}${path}`, {
     ...init,
+    signal: init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout,
     headers: {
       ...(init?.headers ?? {}),
       ...(!init?.body || init.body instanceof FormData
@@ -11,13 +13,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
   if (!res.ok) {
-    const text = await res.text().catch(() => res.statusText);
+    await res.body?.cancel().catch(() => {});
     if (path.startsWith("/ingest?") && res.status === 422) {
       throw new InvalidUpload(
         "Choose a readable recording with an audio track and a short filename.",
       );
     }
-    throw new Error(`API ${res.status}: ${text}`);
+    throw new Error(`API ${res.status}`);
   }
   return res.json();
 }
@@ -83,7 +85,24 @@ function object(value: unknown): value is Record<string, unknown> {
 }
 
 function identifier(value: unknown): value is string {
-  return typeof value === "string" && !!value.trim() && value !== "." && value !== "..";
+  return (
+    typeof value === "string" &&
+    !!value &&
+    value === value.trim() &&
+    value !== "." &&
+    value !== ".."
+  );
+}
+
+function asset(value: unknown): value is AssetRecord {
+  return (
+    object(value) &&
+    identifier(value.kind) &&
+    identifier(value.path) &&
+    identifier(value.created_at) &&
+    object(value.meta) &&
+    (value.meta.stem == null || typeof value.meta.stem === "string")
+  );
 }
 
 function sourceInfo(value: unknown, expected?: string): SourceInfo {
@@ -91,15 +110,37 @@ function sourceInfo(value: unknown, expected?: string): SourceInfo {
     !object(value) ||
     !identifier(value.source_id) ||
     (expected !== undefined && value.source_id !== expected) ||
+    (value.original_path !== null && typeof value.original_path !== "string") ||
     !Array.isArray(value.assets) ||
     value.asset_count !== value.assets.length ||
-    !value.assets.every(
-      (a) => object(a) && identifier(a.kind) && identifier(a.path) && object(a.meta),
-    )
+    !value.assets.every(asset)
   ) {
     throw new Error("Unexpected source response");
   }
-  return value as unknown as SourceInfo;
+  return {
+    source_id: value.source_id,
+    original_path: value.original_path,
+    assets: value.assets,
+    asset_count: value.assets.length,
+  };
+}
+
+export interface JobReceipt {
+  job_id: string;
+  command: "ingest" | "separate" | "transcribe" | "generate" | "timbre";
+  source_id?: string;
+}
+
+async function submitJob(
+  command: Exclude<JobReceipt["command"], "ingest">,
+  args: { source_id?: string; [key: string]: unknown },
+): Promise<JobReceipt> {
+  const result = await request<unknown>("/" + command, {
+    method: "POST",
+    body: JSON.stringify(args),
+  });
+  if (!object(result) || !identifier(result.job_id)) throw new Error("Missing job receipt");
+  return { job_id: result.job_id, command, source_id: args.source_id };
 }
 
 export class InvalidUpload extends Error {}
@@ -107,12 +148,20 @@ export class InvalidUpload extends Error {}
 // ---- Endpoints ----
 
 export const api = {
-  health: () => request<HealthResponse>("/health"),
+  health: async () => {
+    const health = await request<HealthResponse>("/health");
+    if (health?.status !== "ok" || !identifier(health.version) || !identifier(health.shared_root))
+      throw new Error("Unexpected health response");
+    return health;
+  },
 
   listSources: async () => {
     const sources = await request<unknown>("/sources");
     if (!Array.isArray(sources)) throw new Error("Unexpected source list");
-    return sources.map((s) => sourceInfo(s));
+    const rows = sources.map((s) => sourceInfo(s));
+    if (new Set(rows.map((row) => row.source_id)).size !== rows.length)
+      throw new Error("Duplicate source ID");
+    return rows;
   },
 
   getSource: async (id: string) =>
@@ -129,25 +178,20 @@ export const api = {
     if (!result || !identifier(result.job_id) || !identifier(result.source_id)) {
       throw new Error("Missing upload receipt");
     }
-    return result;
+    return { job_id: result.job_id, source_id: result.source_id, command: "ingest" as const };
   },
 
-  separate: (source_id: string, force = false) =>
-    request<{ job_id: string }>("/separate", {
-      method: "POST",
-      body: JSON.stringify({ source_id, force }),
-    }),
+  separate: (source_id: string, force = false) => submitJob("separate", { source_id, force }),
 
-  transcribe: (source_id: string, stem?: string) =>
-    request<{ job_id: string }>("/transcribe", {
-      method: "POST",
-      body: JSON.stringify({ source_id, stem }),
-    }),
+  transcribe: (source_id: string, stem?: string) => submitJob("transcribe", { source_id, stem }),
 
   analyze: (source_id: string, stem?: string) =>
-    request<AnalysisResult>(`/analyze?source_id=${source_id}${stem ? `&stem=${stem}` : ""}`, {
-      method: "POST",
-    }),
+    request<AnalysisResult>(
+      `/analyze?source_id=${encodeURIComponent(source_id)}${stem ? `&stem=${encodeURIComponent(stem)}` : ""}`,
+      {
+        method: "POST",
+      },
+    ),
 
   pattern: (spec: PatternSpec) =>
     request<{ path: string }>("/pattern", {
@@ -156,19 +200,13 @@ export const api = {
     }),
 
   generate: (prompt: string, duration = 8, seed?: number) =>
-    request<{ job_id: string }>("/generate", {
-      method: "POST",
-      body: JSON.stringify({ prompt, duration, seed }),
-    }),
+    submitJob("generate", { prompt, duration, seed }),
 
   timbre: (input_path: string, model_name: string) =>
-    request<{ job_id: string }>("/timbre", {
-      method: "POST",
-      body: JSON.stringify({ input_path, model_name }),
-    }),
+    submitJob("timbre", { input_path, model_name }),
 
-  getJob: async (id: string) => {
-    const job = await request<JobRecord>(`/jobs/${encodeURIComponent(id)}`);
+  getJob: async (id: string, expected?: JobReceipt, signal?: AbortSignal) => {
+    const job = await request<JobRecord>(`/jobs/${encodeURIComponent(id)}`, { signal });
     if (
       !job ||
       job.job_id !== id ||
@@ -177,6 +215,16 @@ export const api = {
       (job.result != null && !object(job.result))
     ) {
       throw new Error("Unexpected job response");
+    }
+    if (expected) {
+      const source = expected.source_id;
+      if (
+        job.command !== expected.command ||
+        (source && job.args?.source_id != null && job.args.source_id !== source) ||
+        (job.status === "completed" &&
+          (source ? job.result?.source_id !== source : !identifier(job.result?.path)))
+      )
+        throw new Error("Job does not match receipt");
     }
     return job;
   },

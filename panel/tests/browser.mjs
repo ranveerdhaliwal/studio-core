@@ -35,7 +35,7 @@ const job = (status) => ({
   error: null,
   result: status === "completed" ? { source_id: source.source_id } : null,
 });
-async function fixture(t, handle = () => null) {
+async function fixture(t, handle = () => null, { clock = false } = {}) {
   const p = await browser.newPage();
   const errors = [];
   p.setDefaultTimeout(8500);
@@ -62,6 +62,7 @@ async function fixture(t, handle = () => null) {
     await p.close();
     assert.deepEqual(errors, []);
   });
+  if (clock) await p.clock.install();
   await p.goto(origin);
   await p.getByTestId("upload-view").waitFor();
   return p;
@@ -280,4 +281,178 @@ test("keyboard focus and 200 percent text reflow", async (t) => {
     await tab(p, name);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name);
   }
+});
+
+test("upload completion must match both the command and the source receipt", async (t) => {
+  let reads = 0,
+    posts = 0;
+  const p = await fixture(t, (path) => {
+    if (path === "/api/ingest") {
+      posts++;
+      return { json: { job_id: "one", source_id: source.source_id } };
+    }
+    if (path === "/api/jobs/one") {
+      const good = job("completed");
+      return {
+        json: [
+          { ...good, command: "separate" },
+          { ...good, result: { source_id: "different" } },
+          { ...good, result: null },
+          good,
+        ][reads++],
+      };
+    }
+  });
+  await p.getByTestId("upload-view-input").setInputFiles(upload);
+  await p.getByTestId("retry-status").click();
+  await p.getByTestId("job-result").waitFor();
+  assert.equal(posts, 1);
+  assert.equal(reads, 4);
+});
+
+test("library refresh failures keep the last list read-only until retry", async (t) => {
+  let invalid = false;
+  const p = await fixture(t, (path) => {
+    if (path === "/api/sources" && invalid) return { json: [source, {}] };
+    if (path === "/api/ingest") return { json: { job_id: "one", source_id: source.source_id } };
+    if (path === "/api/jobs/one") return { json: job("completed") };
+  });
+  const row = p.getByTestId("source-list-on-select");
+  await row.waitFor();
+  invalid = true;
+  await p.getByTestId("upload-view-input").setInputFiles(upload);
+  await p.getByTestId("source-list-retry").waitFor();
+  assert.equal(await row.count(), 1);
+  assert.ok(await row.isDisabled());
+  invalid = false;
+  await p.getByTestId("source-list-retry").click();
+  await row.click();
+  await p.getByTestId("stems-view").waitFor();
+});
+
+test("opening Sample Desk keeps the panel session and drafts", async (t) => {
+  const p = await fixture(t, (path) => (path === "/api/extractor" ? { body: "fixture" } : null));
+  await tab(p, "Generate");
+  const prompt = p.getByTestId("generate-view-prompt");
+  await prompt.fill("fixture draft");
+  await tab(p, "Upload");
+  const link = p.getByTestId("open-extractor");
+  assert.equal(await link.getAttribute("target"), "_blank");
+  const popup = p.waitForEvent("popup");
+  await link.click();
+  await (await popup).close();
+  await tab(p, "Generate");
+  assert.equal(await prompt.inputValue(), "fixture draft");
+});
+
+test("320px with doubled text keeps controls and stem names readable", async (t) => {
+  const p = await fixture(t, (path) =>
+    path.startsWith("/api/sources/")
+      ? {
+          json: {
+            ...source,
+            asset_count: 1,
+            assets: [
+              {
+                kind: "stem",
+                meta: { stem: "background" },
+                created_at: "2027-01-01T00:00:00Z",
+                path: "x".repeat(192) + ".wav",
+              },
+            ],
+          },
+        }
+      : null,
+  );
+  await p.setViewportSize({ width: 320, height: 800 });
+  await p.addStyleTag({ content: "html{font-size:200%}" });
+  await p.getByTestId("source-list-on-select").click();
+  await p.getByTestId("stem-assets").waitFor();
+  const issues = [];
+  for (const name of ["Stems", "Generate", "Timbre", "Patterns", "Upload"]) {
+    await tab(p, name);
+    const problems = await p.evaluate(() =>
+      [...document.querySelectorAll("button,input,.asset-path")]
+        .filter(
+          (e) =>
+            e.getClientRects().length &&
+            (e.clientWidth < 42 ||
+              e.scrollWidth > e.clientWidth + 1 ||
+              e.getBoundingClientRect().right > innerWidth - 31),
+        )
+        .map((e) => e.dataset.testid || e.className),
+    );
+    issues.push(...problems);
+  }
+  assert.deepEqual(issues, []);
+});
+
+test("stopping a status retry releases the action without canceling or repeating the worker", async (t) => {
+  let posts = 0,
+    reads = 0,
+    release;
+  const hold = new Promise((resolve) => {
+    release = resolve;
+  });
+  t.after(release);
+  const p = await fixture(t, async (path) => {
+    if (path === "/api/generate") {
+      posts++;
+      return { json: { job_id: "one" } };
+    }
+    if (path === "/api/jobs/one") {
+      if (++reads > 3) await hold;
+      return { status: 503 };
+    }
+  });
+  await tab(p, "Generate");
+  const submit = p.getByTestId("generate-view-do-generate");
+  await p.getByTestId("generate-view-prompt").fill("fixture only");
+  await submit.click();
+  await p.getByTestId("retry-status").waitFor();
+  const read = p.waitForRequest("**/api/jobs/one");
+  await p.getByTestId("retry-status").click();
+  await read;
+  await Promise.all([
+    p.waitForEvent("requestfailed", {
+      predicate: (r) => r.url().endsWith("/api/jobs/one"),
+      timeout: 2000,
+    }),
+    p.getByTestId("stop-status").click({ timeout: 1500 }),
+  ]);
+  release();
+  assert.ok(await submit.isEnabled());
+  assert.equal(posts, 1);
+});
+
+test("inactive library views stop refreshing while the active job stays tracked", async (t) => {
+  let reads = 0;
+  const p = await fixture(
+    t,
+    (path) => {
+      if (path === "/api/sources") reads++;
+    },
+    { clock: true },
+  );
+  await p.getByTestId("source-list-on-select").waitFor();
+  await tab(p, "Patterns");
+  const before = reads;
+  await p.clock.runFor(6000);
+  await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => r())));
+  assert.equal(reads, before);
+});
+
+test("a tempo outside the MIDI range never submits a pattern", async (t) => {
+  let posts = 0;
+  const p = await fixture(t, (path) => {
+    if (path === "/api/pattern") {
+      posts++;
+      return { status: 422 };
+    }
+  });
+  await tab(p, "Patterns");
+  await p.getByTestId("patterns-view-bpm").fill("1");
+  await p.getByTestId("patterns-view-do-pattern").click();
+  await p.getByTestId("pattern-error").waitFor();
+  assert.equal(posts, 0);
 });

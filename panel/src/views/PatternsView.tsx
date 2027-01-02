@@ -16,8 +16,15 @@ export function PatternsView() {
     if (building) return;
     setError(null);
     setResultPath(null);
-    if (!(bpm > 0) || !Number.isInteger(bars) || bars < 1 || bars > 16) {
-      setError("Use a positive BPM and 1 to 16 whole bars.");
+    if (
+      !Number.isFinite(bpm) ||
+      bpm < 4 ||
+      bpm > 60_000_000 ||
+      !Number.isInteger(bars) ||
+      bars < 1 ||
+      bars > 16
+    ) {
+      setError("Use a valid MIDI tempo of at least 4 BPM and 1 to 16 whole bars.");
       return;
     }
     const tracks: PatternTrack[] = [];

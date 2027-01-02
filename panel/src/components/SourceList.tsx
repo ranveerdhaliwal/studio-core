@@ -1,15 +1,23 @@
 import { useQuery } from "@tanstack/react-query";
-import { api, type SourceInfo } from "../api/client";
+import { api } from "../api/client";
 
-export function SourceList({ onSelect }: { onSelect: (id: string) => void }) {
+export function SourceList({
+  active,
+  onSelect,
+}: {
+  active: boolean;
+  onSelect: (id: string) => void;
+}) {
   const {
     data: sources,
     isLoading,
+    isFetching,
     isError,
     refetch,
   } = useQuery({
     queryKey: ["sources"],
     queryFn: api.listSources,
+    enabled: active,
     refetchInterval: 5000,
     retry: false,
   });
@@ -20,36 +28,44 @@ export function SourceList({ onSelect }: { onSelect: (id: string) => void }) {
         Loading sources…
       </p>
     );
-  if (isError)
-    return (
-      <p data-testid="source-list" role="alert">
-        Sources unavailable.{" "}
-        <button className="btn" data-testid="source-list-retry" onClick={() => void refetch()}>
-          Retry
-        </button>
-      </p>
-    );
-  if (!sources?.length)
-    return (
-      <p data-testid="source-list" className="muted">
-        No sources yet. Upload one above.
-      </p>
-    );
-
   return (
-    <ul data-testid="source-list" className="source-list">
-      {sources.map((s: SourceInfo) => (
-        <li key={s.source_id}>
+    <div data-testid="source-list">
+      {isError && (
+        <p data-testid="source-list-error" role="alert">
+          {sources?.length ? "Refresh failed. Showing previous sources." : "Sources unavailable."}{" "}
           <button
-            data-testid="source-list-on-select"
-            className="source-btn"
-            onClick={() => onSelect(s.source_id)}
+            className="btn"
+            data-testid="source-list-retry"
+            disabled={isFetching}
+            onClick={() => void refetch()}
           >
-            <strong>{s.source_id}</strong>
-            <span className="muted"> — {s.asset_count} assets</span>
+            Retry
           </button>
-        </li>
-      ))}
-    </ul>
+        </p>
+      )}
+      {sources?.length ? (
+        <ul className="source-list">
+          {sources.map((s) => (
+            <li key={s.source_id}>
+              <button
+                data-testid="source-list-on-select"
+                className="source-btn"
+                disabled={isError}
+                onClick={() => onSelect(s.source_id)}
+              >
+                <strong>{s.source_id}</strong>
+                <span className="muted"> — {s.asset_count} assets</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        !isError && (
+          <p data-testid="source-list-empty" className="muted">
+            No sources yet. Upload one above.
+          </p>
+        )
+      )}
+    </div>
   );
 }

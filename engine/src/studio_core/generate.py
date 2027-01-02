@@ -8,12 +8,19 @@ ACE-Step via ComfyUI (`backend=acestep`) or MiniMax Music 3
 import json
 import time
 import uuid
+from io import BytesIO
 from pathlib import Path
 
 import httpx
 
 from studio_core.config import get_settings
-from studio_core.library import add_asset, get_or_create_manifest, shared_path
+from studio_core.library import (
+    add_asset,
+    get_or_create_manifest,
+    shared_path,
+    store_original,
+    validate_path_component,
+)
 from studio_core.logging import get_logger
 from studio_core.models import AssetKind, GenerateRequest
 
@@ -111,13 +118,14 @@ def generate_acestep(
     client_id = uuid.uuid4().hex
     payload = {"prompt": workflow, "client_id": client_id}
 
+    audio_extensions = {".wav", ".mp3", ".ogg", ".flac", ".m4a", ".opus"}
     with httpx.Client(timeout=30.0) as client:
         # Queue the prompt
         logger.info("Submitting generate prompt to ComfyUI: %s", req.prompt[:80])
         resp = client.post(f"{base}/prompt", json=payload)
         resp.raise_for_status()
         result = resp.json()
-        prompt_id = result["prompt_id"]
+        prompt_id = validate_path_component(result["prompt_id"], label="prompt ID")
         logger.info("Queued prompt_id=%s", prompt_id)
 
         # Poll /history until done
@@ -131,11 +139,15 @@ def generate_acestep(
 
             if prompt_id in hist:
                 prompt_result = hist[prompt_id]
-                if prompt_result.get("status", {}).get("completed", False) or "outputs" in prompt_result:
+                status = prompt_result.get("status", {})
+                if status.get("status_str") in {"error", "failed"}:
+                    raise RuntimeError(f"ComfyUI failed to render prompt {prompt_id}")
+                # Older servers may omit status entirely. An explicit in-progress
+                # response can already include preview outputs.
+                if status.get("completed") is True or (not status and "outputs" in prompt_result):
                     outputs = prompt_result.get("outputs", {})
                     break
-
-        if not outputs:
+        else:
             raise TimeoutError(
                 f"ComfyUI did not complete prompt {prompt_id} within {timeout}s"
             )
@@ -144,7 +156,9 @@ def generate_acestep(
         audio_files: list[Path] = []
         for _node_id, node_out in outputs.items():
             for file_info in node_out.get("audio", []) + node_out.get("images", []):
-                filename = file_info.get("filename", "")
+                filename = validate_path_component(file_info.get("filename", ""), label="output")
+                if Path(filename).suffix.lower() not in audio_extensions:
+                    continue
                 subfolder = file_info.get("subfolder", "")
                 file_type = file_info.get("type", "output")
 
@@ -158,9 +172,11 @@ def generate_acestep(
                 )
                 view_resp.raise_for_status()
 
+                if not view_resp.content:
+                    raise RuntimeError("ComfyUI returned empty audio")
                 safe_name = f"gen_{prompt_id[:8]}_{filename}"
-                out_path = shared_path("loops", safe_name, settings)
-                out_path.write_bytes(view_resp.content)
+                destination = shared_path("loops", safe_name, settings)
+                out_path = store_original(BytesIO(view_resp.content), destination)
                 audio_files.append(out_path)
                 logger.info("Downloaded → %s", out_path)
 

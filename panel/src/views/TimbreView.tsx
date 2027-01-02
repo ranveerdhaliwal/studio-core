@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { api } from "../api/client";
-import { JobStatus } from "../components/JobStatus";
+import { JobStatus, SubmissionError } from "../components/JobStatus";
 import { useJobSubmission } from "../hooks/useJobSubmission";
 
 export function TimbreView() {
@@ -52,15 +52,7 @@ export function TimbreView() {
         </button>
       </div>
 
-      {failed && (
-        <p role="alert" data-testid="timbre-submission-error">
-          Job submission unconfirmed. Check{" "}
-          <a href="/api/jobs" target="_blank" rel="noreferrer" data-testid="timbre-jobs">
-            recent jobs
-          </a>{" "}
-          before retrying.
-        </p>
-      )}
+      {failed && <SubmissionError view="timbre" />}
       <JobStatus submission={submission} />
     </section>
   );

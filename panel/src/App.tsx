@@ -61,10 +61,10 @@ export default function App() {
 
       <main>
         <div hidden={tab !== "Upload"}>
-          <UploadView onSourceSelect={onSourceSelect} />
+          <UploadView active={tab === "Upload"} onSourceSelect={onSourceSelect} />
         </div>
         <div hidden={tab !== "Stems"}>
-          <StemsView sourceId={selectedSource} />
+          <StemsView active={tab === "Stems"} sourceId={selectedSource} />
         </div>
         <div hidden={tab !== "Generate"}>
           <GenerateView />

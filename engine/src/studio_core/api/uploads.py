@@ -1,40 +1,43 @@
 """Stage uploads without replacing the source of a previous ingest."""
 
-import hashlib
-import os
 import subprocess
-import tempfile
 from pathlib import Path
 
 from fastapi import HTTPException, UploadFile
 
 from studio_core.binpath import resolve_bin
-from studio_core.library import shared_path, validate_path_component
+from studio_core.library import shared_path, store_original, validate_path_component
 
 
 def _check_audio(path: Path) -> None:
     try:
         probe = subprocess.run(
             [
-                resolve_bin("ffprobe"),
+                resolve_bin("ffmpeg"),
+                "-nostdin",
                 "-v",
                 "error",
                 "-protocol_whitelist",
                 "file",
-                "-select_streams",
-                "a:0",
-                "-show_entries",
-                "stream=index",
-                "-of",
-                "csv=p=0",
+                "-i",
                 str(path),
+                "-map",
+                "0:a:0",
+                "-frames:a",
+                "1",
+                "-ac",
+                "1",
+                "-f",
+                "s16le",
+                "pipe:1",
             ],
-            capture_output=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
             timeout=30,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise HTTPException(503, "Audio inspection unavailable") from exc
-    if probe.returncode or not probe.stdout.strip():
+    if probe.returncode or not probe.stdout:
         raise HTTPException(422, "Choose a readable file with an audio track")
 
 
@@ -49,27 +52,9 @@ def save_upload(file: UploadFile) -> Path:
     # Leave room for the source ID suffix and a possible name collision.
     if len(filename.encode()) > 220:
         raise HTTPException(422, "Shorten the upload filename")
-    with tempfile.TemporaryDirectory(dir=destination.parent) as staging:
-        path = Path(staging) / filename
-        digest = hashlib.sha256()
-        with path.open("wb") as stream:
-            while chunk := file.file.read(1024 * 1024):
-                stream.write(chunk)
-                digest.update(chunk)
-        _check_audio(path)
-        alternate = destination.with_name(
-            f"{destination.stem}-{digest.hexdigest()[:16]}{destination.suffix}"
-        )
-        for candidate in (destination, alternate):
-            try:
-                # A same-filesystem link publishes atomically without clobbering
-                # a concurrent upload. Removing the staged link is safe.
-                os.link(path, candidate)
-            except FileExistsError:
-                if candidate.is_symlink() or not candidate.is_file():
-                    continue
-                with candidate.open("rb") as previous:
-                    if hashlib.file_digest(previous, "sha256").digest() != digest.digest():
-                        continue
-            return candidate
-    raise HTTPException(409, "Name already in use. Rename the file and retry.")
+    try:
+        return store_original(file.file, destination, inspect=_check_audio)
+    except FileExistsError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except OSError as exc:
+        raise HTTPException(503, "Upload storage unavailable") from exc
